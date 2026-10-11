@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "43383651-f0e7-4ac3-b27c-a649b03b88b2",
+  "path": "book-to-skill",
+  "path_key": "book-to-skill",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "huntsyea/thinking-skills/book-to-skill",
+    "subpath": "skills\\book-to-skill",
+    "branch": null
+  }
+}

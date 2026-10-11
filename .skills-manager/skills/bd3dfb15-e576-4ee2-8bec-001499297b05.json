@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "bd3dfb15-e576-4ee2-8bec-001499297b05",
+  "path": "domain-modeling",
+  "path_key": "domain-modeling",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "mattpocock/skills/domain-modeling",
+    "subpath": "skills\\engineering\\domain-modeling",
+    "branch": null
+  }
+}

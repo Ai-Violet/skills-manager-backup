@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "bac71883-4eed-4a63-935b-9d528a3c1322",
+  "path": "implement",
+  "path_key": "implement",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "mattpocock/skills/implement",
+    "subpath": "skills\\engineering\\implement",
+    "branch": null
+  }
+}

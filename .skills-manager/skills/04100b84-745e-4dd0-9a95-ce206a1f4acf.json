@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "04100b84-745e-4dd0-9a95-ce206a1f4acf",
+  "path": "improve-codebase-architecture",
+  "path_key": "improve-codebase-architecture",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "mattpocock/skills/improve-codebase-architecture",
+    "subpath": "skills\\engineering\\improve-codebase-architecture",
+    "branch": null
+  }
+}

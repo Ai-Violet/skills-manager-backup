@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "63edb022-ab33-4af5-a807-a38bdc8e6d2c",
+  "path": "oil-motion",
+  "path_key": "oil-motion",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/oil-motion",
+    "subpath": null,
+    "branch": null
+  }
+}

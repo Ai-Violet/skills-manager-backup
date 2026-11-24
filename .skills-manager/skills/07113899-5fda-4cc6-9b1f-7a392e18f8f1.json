@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "07113899-5fda-4cc6-9b1f-7a392e18f8f1",
+  "path": "uizze-ui",
+  "path_key": "uizze-ui",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "uizze/uizze/uizze-ui",
+    "subpath": "skills\\uizze-ui",
+    "branch": null
+  }
+}

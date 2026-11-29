@@ -4,9 +4,13 @@
   "skill_id": "43383651-f0e7-4ac3-b27c-a649b03b88b2",
   "sort_order": 11,
   "tools": {
+    "antigravity": false,
     "claude_code": true,
     "codex": true,
     "deepseek_harness": true,
-    "grok": true
+    "gemini_cli": false,
+    "grok": true,
+    "kimi": true,
+    "opencode": true
   }
 }

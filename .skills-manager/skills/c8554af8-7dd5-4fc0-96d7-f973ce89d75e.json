@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "c8554af8-7dd5-4fc0-96d7-f973ce89d75e",
+  "path": "oil-icon",
+  "path_key": "oil-icon",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/oil-icon",
+    "subpath": null,
+    "branch": null
+  }
+}

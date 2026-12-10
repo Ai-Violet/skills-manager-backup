@@ -1,0 +1,25 @@
+# Secrets — never commit
+.zenmux_api_key
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Cover-gen outputs & personal assets (never commit personal covers or portraits)
+*.oil-cover/
+*_3x4.png
+*_4x3.png
+*_16x9.png
+*.cover-state.json
+generation_state.json
+*.prompt.md
+*portrait*.png
+docs/showcase/
+
+# OS & Node
+.DS_Store
+node_modules/
+*.tmp

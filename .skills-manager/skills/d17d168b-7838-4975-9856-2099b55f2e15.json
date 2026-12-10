@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "d17d168b-7838-4975-9856-2099b55f2e15",
+  "path": "oil-frontend",
+  "path_key": "oil-frontend",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/oil-frontend",
+    "subpath": null,
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "b9935076-cc20-45b9-8b62-fba74938a720",
+  "path": "citycraft",
+  "path_key": "citycraft",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/citycraft",
+    "subpath": null,
+    "branch": null
+  }
+}

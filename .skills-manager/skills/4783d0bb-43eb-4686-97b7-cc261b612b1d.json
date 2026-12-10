@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "4783d0bb-43eb-4686-97b7-cc261b612b1d",
+  "path": "oil-cover",
+  "path_key": "oil-cover",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/oil-cover",
+    "subpath": null,
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "5b033f1e-c52f-4f99-b03f-5abaa4654ff8",
+  "path": "pr",
+  "path_key": "pr",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/mattpocock/skills",
+    "subpath": "skills\\engineering\\pr",
+    "branch": null
+  }
+}

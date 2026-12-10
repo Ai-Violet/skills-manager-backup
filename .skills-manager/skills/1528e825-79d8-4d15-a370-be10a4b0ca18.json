@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "1528e825-79d8-4d15-a370-be10a4b0ca18",
+  "path": "handoff",
+  "path_key": "handoff",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/mattpocock/skills",
+    "subpath": "skills\\productivity\\handoff",
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "5c7d978e-12f1-43f6-895b-4e6754625034",
+  "path": "writing-shape",
+  "path_key": "writing-shape",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/mattpocock/skills",
+    "subpath": "skills\\in-progress\\writing-shape",
+    "branch": null
+  }
+}

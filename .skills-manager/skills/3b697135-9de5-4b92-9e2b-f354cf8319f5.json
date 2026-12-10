@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "3b697135-9de5-4b92-9e2b-f354cf8319f5",
+  "path": "setup-matt-pocock-skills",
+  "path_key": "setup-matt-pocock-skills",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/mattpocock/skills",
+    "subpath": "skills\\engineering\\setup-matt-pocock-skills",
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "9c339294-8150-41af-957b-e4138cd2cf14",
+  "path": "domain-modeling",
+  "path_key": "domain-modeling",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/mattpocock/skills",
+    "subpath": "skills\\engineering\\domain-modeling",
+    "branch": null
+  }
+}

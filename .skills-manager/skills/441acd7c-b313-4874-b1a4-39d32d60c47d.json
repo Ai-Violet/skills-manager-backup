@@ -6,8 +6,8 @@
   "enabled": true,
   "tags": [],
   "source": {
-    "type": "skillssh",
-    "ref": "mattpocock/skills/teach",
+    "type": "git",
+    "ref": "https://github.com/mattpocock/skills",
     "subpath": "skills\\productivity\\teach",
     "branch": null
   }

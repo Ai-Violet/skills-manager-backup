@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "5bc3e7e2-900e-45f6-9b70-cd0619c9ed81",
+  "path": "oil-ui",
+  "path_key": "oil-ui",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/oil-ui",
+    "subpath": null,
+    "branch": null
+  }
+}

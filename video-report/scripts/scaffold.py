@@ -188,37 +188,66 @@ def chapters_html(items, url):
     return '    <div class="chapters">\n%s    </div>\n' % "".join(out)
 
 
-def quotes_html(items):
+def quotes_html(items, url=""):
+    """整张原话卡就是一个链接（和章节轴那几行同一种做法），不加按钮。"""
     out = []
     for q in items:
         cls = "quote wide" if q.get("wide") else "quote"
-        out.append(
-            '      <blockquote class="%s">\n'
-            '        <span class="t">原话 · %s</span>\n'
-            '        <p>%s</p>\n'
-            '        <span class="n">%s</span>\n'
-            '      </blockquote>\n' % (cls, esc(q.get("t", "")), q.get("text", ""), q.get("note", ""))
-        )
+        t = esc(q.get("t", ""))
+        if url and q.get("t"):
+            out.append(
+                '      <a class="%s" href="%s" target="_blank" rel="noopener">\n'
+                '        <span class="t">原话 · %s</span>\n'
+                '        <p>%s</p>\n'
+                '        <span class="n">%s</span>\n'
+                '      </a>\n' % (cls, esc(deep_link(url, q.get("t", ""))), t,
+                                   q.get("text", ""), q.get("note", ""))
+            )
+        else:
+            out.append(
+                '      <blockquote class="%s">\n'
+                '        <span class="t">原话 · %s</span>\n'
+                '        <p>%s</p>\n'
+                '        <span class="n">%s</span>\n'
+                '      </blockquote>\n' % (cls, t, q.get("text", ""), q.get("note", ""))
+            )
     return '    <div class="quotes">\n%s    </div>\n' % "".join(out)
 
 
-def figures_html(items):
+def figures_html(items, url=""):
+    """整张图文卡就是一个链接：跳回原片那一帧。"""
     out = []
     for f in items:
         kind = '<em class="kind">%s</em>' % esc(f["kind"]) if f.get("kind") else ""
         note = '          <p class="note">%s</p>\n' % f["note"] if f.get("note") else ""
-        out.append(
-            '      <div class="fig">\n'
-            '        <div class="side">\n'
-            '          <span class="t">%s</span>%s\n'
-            '        </div>\n'
-            '        <div class="body">\n'
-            '          <p class="what">%s</p>\n'
-            '          <p class="read">%s</p>\n'
-            '%s'
-            '        </div>\n'
-            '      </div>\n' % (esc(f.get("t", "")), kind, f.get("what", ""), f.get("read", ""), note)
-        )
+        stamp = '<span class="t">%s</span>' % esc(f.get("t", ""))
+        if url and f.get("t"):
+            out.append(
+                '      <a class="fig" href="%s" target="_blank" rel="noopener">\n'
+                '        <div class="side">\n'
+                '          %s%s\n'
+                '        </div>\n'
+                '        <div class="body">\n'
+                '          <p class="what">%s</p>\n'
+                '          <p class="read">%s</p>\n'
+                '%s'
+                '        </div>\n'
+                '      </a>\n' % (esc(deep_link(url, f.get("t", ""))), stamp, kind,
+                                 f.get("what", ""), f.get("read", ""), note)
+            )
+        else:
+            out.append(
+                '      <div class="fig">\n'
+                '        <div class="side">\n'
+                '          %s%s\n'
+                '        </div>\n'
+                '        <div class="body">\n'
+                '          <p class="what">%s</p>\n'
+                '          <p class="read">%s</p>\n'
+                '%s'
+                '        </div>\n'
+                '      </div>\n' % (stamp, kind, f.get("what", ""), f.get("read", ""), note)
+            )
     return '    <div class="figs">\n%s    </div>\n' % "".join(out)
 
 
@@ -256,9 +285,9 @@ def section_html(s, url=""):
     if s.get("cards"):
         body += '    <div class="classes">\n%s    </div>\n' % "".join(card_html(c) for c in s["cards"])
     if s.get("quotes"):
-        body += quotes_html(s["quotes"])
+        body += quotes_html(s["quotes"], url)
     if s.get("figures"):
-        body += figures_html(s["figures"])
+        body += figures_html(s["figures"], url)
     if s.get("matrix"):
         body += matrix_html(s["matrix"])
     if s.get("depths"):

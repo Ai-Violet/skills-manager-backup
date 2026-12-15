@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "08122a92-42e0-4868-98e9-e7a711d5e606",
+  "path": "video-report",
+  "path_key": "video-report",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/Ai-Violet/video-report",
+    "subpath": null,
+    "branch": null
+  }
+}

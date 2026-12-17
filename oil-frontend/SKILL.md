@@ -1,6 +1,6 @@
 ---
 name: oil-frontend
-description: 产品前端工程实现、重构与验证：组件与代码组织、Token 样式落地、数据流与异步竞态、弹层定位、动效性能与前端测试。产品前端开发或修前端工程问题时主动使用；不做视觉设计（交给 oil-ui）与交互流程设计（交给 oil-ux），不用于纯后端或构建部署。
+description: 产品前端工程实现、重构与验证：组件与代码组织、Token 样式落地、数据流、状态机与异步竞态、弹层定位、首屏加载与动效性能、前端测试。产品前端开发或修前端工程问题时主动使用；不做视觉设计（交给 oil-ui）与交互流程设计（交给 oil-ux），不用于纯构建配置、部署、依赖升级、安全或后端任务。
 ---
 
 # Oil Frontend
@@ -35,6 +35,7 @@ description: 产品前端工程实现、重构与验证：组件与代码组织�
 | 模块边界、组件、Hook、函数、类型、样式归属、共享实现或旧代码清理 | [组件与代码组织](references/component-contract.md) | 同步调整 Token 落地时读 [样式实现](references/style-implementation-contract.md)；设计或清理长期测试时读 [自动化](references/automation-contract.md) |
 | 按设计稿、设计规范或现有 Token 修改样式，同类组件样式不一致或状态跳动 | [样式实现](references/style-implementation-contract.md) | 拆分共享样式或新增组件变体时读 [组件与代码组织](references/component-contract.md) |
 | 动画、过渡、微交互、拖拽反馈、滚动动效或动画卡顿 | [动效与性能](references/motion-performance-contract.md) | 根因是异步状态抖动时改读 [状态与加载](references/state-and-loading-contract.md) |
+| 首屏加载慢、初始 JS 包体过大、LCP 偏高、模块懒加载、悬停或聚焦预取、Web 字体体积优化 | [首屏加载与包体性能](references/loading-performance-contract.md) | 涉及懒加载骨架或布局跳动时读 [状态与加载](references/state-and-loading-contract.md) |
 | 前端测试策略、端到端方案设计、测试清理或检查规则调整 | [自动化](references/automation-contract.md) | 检查发现需修复的业务问题时补充对应规则 |
 
 数据流、异步状态与弹层工程：
@@ -42,7 +43,7 @@ description: 产品前端工程实现、重构与验证：组件与代码组织�
 | 当前任务 | 主要规则 | 仅在这些情况补充 |
 | --- | --- | --- |
 | 查询结果、分页与全量集合、请求竞态、保存范围、批量范围或读写一致 | [数据与操作范围](references/scope-and-state-integrity-contract.md) | 同步修改异步状态机时读 [状态与加载](references/state-and-loading-contract.md) |
-| 异步状态机：loading、refreshing、empty、filtered-empty、error、queued、processing | [状态与加载](references/state-and-loading-contract.md) | 涉及查询快照、操作范围或保存归属时读 [数据与操作范围](references/scope-and-state-integrity-contract.md) |
+| 异步状态机、多布尔开关冲突：loading、refreshing、empty、filtered-empty、error、queued、processing | [状态与加载](references/state-and-loading-contract.md) | 涉及查询快照、操作范围或保存归属时读 [数据与操作范围](references/scope-and-state-integrity-contract.md) |
 | 下拉、菜单、日期面板、提示等依附触发器的浮层定位、防裁切、碰撞翻转与层级 | [弹层](references/overlay-contract.md) | 迁移共享弹层归属时读 [组件与代码组织](references/component-contract.md) |
 
 ## 执行流程

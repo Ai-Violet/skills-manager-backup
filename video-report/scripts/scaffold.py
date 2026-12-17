@@ -28,6 +28,7 @@ TEMPLATE = os.path.join(ASSETS, "report-template.html")
 
 PALETTE = {"#111010", "#F7F3E8", "#FFFFFF", "#E5432E", "#FFE24B", "#5B574E", "#3D3A34", "#C9C1B2"}
 STATES = {"": "", "hit": " hit", "bad": " bad", "up": " up"}
+_TPL = {}
 
 # 体量分级：报告该有多厚，由原片时长决定，不由模板页数决定。
 # sec=章节数区间；chars=正文汉字区间；screens=屏数上限；traps/quotes/depths/matrix/cards=各块条数区间
@@ -145,28 +146,40 @@ def axis_html(a):
     ) % (esc(label[0]), esc(label[1]), "".join(bar), a.get("foot", ""))
 
 
-def steps_html(items):
+def steps_html(items, url=""):
+    """带时间码的步骤，整张卡也是链接；时间码做成 h4 尾巴上的小字。"""
     out = []
     for s in items:
-        out.append(
-            '      <div class="step%s"><span class="n"></span><div><h4>%s</h4><p>%s</p></div></div>\n'
-            % (STATES.get(s.get("state", ""), ""), esc(s.get("h", "")), s.get("p", ""))
-        )
+        cls = "step%s" % STATES.get(s.get("state", ""), "")
+        t = str(s.get("t", "") or "").strip()
+        stamp = '<span class="tt">%s</span>' % esc(t) if t else ""
+        inner = '<span class="n"></span><div><h4>%s%s</h4><p>%s</p></div>' % (
+            esc(s.get("h", "")), stamp, s.get("p", ""))
+        if url and t:
+            out.append('      <a class="%s" href="%s" target="_blank" rel="noopener">%s</a>\n'
+                       % (cls, esc(deep_link(url, t)), inner))
+        else:
+            out.append('      <div class="%s">%s</div>\n' % (cls, inner))
     return '    <div class="steps">\n%s    </div>\n' % "".join(out)
 
 
-def traps_html(items):
+def traps_html(items, url=""):
+    """带时间码的坑，整行也是链接：点一下就回到那个坑发生的时刻。"""
     out = []
     for t in items:
         h = esc(t.get("h", ""))
         if t.get("code"):
             h = h.replace(esc(t["code"]), "<code>%s</code>" % esc(t["code"]))
-        out.append(
-            '      <div class="trap"><span class="x">✕</span><div>\n'
-            '        <h4>%s</h4>\n'
-            '        <p>%s</p>\n'
-            '      </div></div>\n' % (h, t.get("p", ""))
-        )
+        stamp = str(t.get("t", "") or "").strip()
+        if stamp:
+            h = '%s<span class="tt">%s</span>' % (h, esc(stamp))
+        body = ('<span class="x">✕</span><div>\n        <h4>%s</h4>\n'
+                '        <p>%s</p>\n      </div>' % (h, t.get("p", "")))
+        if url and stamp:
+            out.append('      <a class="trap" href="%s" target="_blank" rel="noopener">%s</a>\n'
+                       % (esc(deep_link(url, stamp)), body))
+        else:
+            out.append('      <div class="trap">%s</div>\n' % body)
     return '    <div class="traps">\n%s    </div>\n' % "".join(out)
 
 
@@ -214,6 +227,192 @@ def quotes_html(items, url=""):
     return '    <div class="quotes">\n%s    </div>\n' % "".join(out)
 
 
+SKETCH_TYPES = ("flow", "slides", "bars", "compare")
+SKETCH_TAGS = {"flow": "流程", "slides": "幻灯片", "bars": "数字", "compare": "对比"}
+_SK_SEQ = [0]
+
+
+def _sk_tw(s, fs):
+    """估文本宽度：中文按 1 个字号，拉丁按 0.56 个字号。"""
+    return sum(fs if ord(ch) > 127 else fs * 0.56 for ch in str(s))
+
+
+def _sk_fit(text, maxw, base, min_):
+    fs = float(base)
+    while fs > min_ and _sk_tw(text, fs) > maxw:
+        fs -= 1
+    return fs
+
+
+def _sk_edge(cx, cy, w, h, dx, dy, pad):
+    tx = (w / 2.0 + pad) / abs(dx) if dx else 1e9
+    ty = (h / 2.0 + pad) / abs(dy) if dy else 1e9
+    s = min(tx, ty)
+    return cx + dx * s, cy + dy * s
+
+
+def _sk_flow(sk):
+    ns = []
+    for i, n in enumerate((sk.get("nodes") or [])[:6]):
+        if isinstance(n, str):
+            n = {"label": n}
+        ns.append({"id": str(n.get("id") or "n%d" % (i + 1)), "label": str(n.get("label", "")),
+                   "sub": str(n.get("sub", "")), "tone": str(n.get("tone", "")).lower()})
+    if len(ns) < 2:
+        return ""
+    n = len(ns)
+    cols = 2 if n in (2, 4) else 3
+    rows = (n + cols - 1) // cols
+    VW, pad, gx, gy = 440, 12, (76 if cols == 2 else 36), 46
+    has_sub = any(x["sub"] for x in ns)
+    nh = 56 if has_sub else 46
+    nw = (VW - 2 * pad - (cols - 1) * gx) / float(cols)
+    H = 2 * pad + rows * nh + (rows - 1) * gy
+    pos = {}
+    for i, nd in enumerate(ns):
+        r, c = divmod(i, cols)
+        pos[nd["id"]] = (pad + c * (nw + gx), pad + r * (nh + gy))
+
+    _SK_SEQ[0] += 1
+    mid = "sk-a%d" % _SK_SEQ[0]
+    edges, nodes, labels = [], [], []
+    for nd in ns:
+        x, y = pos[nd["id"]]
+        cx = x + nw / 2.0
+        tone = " sk-t-%s" % nd["tone"] if nd["tone"] in ("yellow", "red", "ink") else ""
+        fs = _sk_fit(nd["label"], nw - 14, 16, 10)
+        if nd["sub"]:
+            txt = ('<text class="sk-t" x="%.1f" y="%.1f" font-size="%.1f">%s</text>'
+                   '<text class="sk-sub" x="%.1f" y="%.1f" font-size="%.1f">%s</text>'
+                   % (cx, y + 25, fs, esc(nd["label"]), cx, y + 42,
+                      _sk_fit(nd["sub"], nw - 12, 11.5, 8), esc(nd["sub"])))
+        else:
+            txt = ('<text class="sk-t" x="%.1f" y="%.1f" font-size="%.1f">%s</text>'
+                   % (cx, y + nh / 2.0 + fs * 0.35, fs, esc(nd["label"])))
+        nodes.append('<g class="sk-n%s"><rect class="sk-box" x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>%s</g>'
+                     % (tone, x, y, nw, nh, txt))
+
+    for e in (sk.get("edges") or [])[:10]:
+        if isinstance(e, dict):
+            a, b, lab = e.get("from"), e.get("to"), e.get("label", "")
+        elif isinstance(e, (list, tuple)) and len(e) >= 2:
+            a, b, lab = e[0], e[1], (e[2] if len(e) > 2 else "")
+        else:
+            continue
+        if a not in pos or b not in pos:
+            continue
+        ax, ay = pos[a]
+        bx, by = pos[b]
+        acx, acy, bcx, bcy = ax + nw / 2.0, ay + nh / 2.0, bx + nw / 2.0, by + nh / 2.0
+        dx, dy = bcx - acx, bcy - acy
+        if not dx and not dy:
+            continue
+        x1, y1 = _sk_edge(acx, acy, nw, nh, dx, dy, 2)
+        x2, y2 = _sk_edge(bcx, bcy, nw, nh, -dx, -dy, 5)
+        edges.append('<line class="sk-e" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" marker-end="url(#%s)"/>'
+                     % (x1, y1, x2, y2, mid))
+        if lab:
+            mx, my = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+            fs = _sk_fit(lab, 64, 9.5, 8.0)
+            lw = _sk_tw(lab, fs) + 6
+            labels.append('<rect class="sk-elb" x="%.1f" y="%.1f" width="%.1f" height="15"/>'
+                          '<text class="sk-et" x="%.1f" y="%.1f" font-size="%.1f">%s</text>'
+                          % (mx - lw / 2.0, my - 7.5, lw, mx, my + 3.4, fs, esc(lab)))
+
+    svg = ('<svg class="sk-svg" viewBox="0 0 %d %d" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="画面重绘">'
+           '<defs><marker id="%s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+           'markerUnits="userSpaceOnUse" orient="auto"><path class="sk-ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>'
+           '%s%s%s</svg>') % (VW, int(round(H)), mid, "".join(edges), "".join(nodes), "".join(labels))
+    return '        <div class="sketch sk-flow">%s%s</div>\n' % (_sk_tag("flow"), svg)
+
+
+def _sk_tag(t):
+    return '<span class="sk-tag">画面重绘 · %s</span>' % SKETCH_TAGS[t]
+
+
+def _sk_slides(sk):
+    bl = [b for b in (sk.get("bullets") or [])[:8] if str(b).strip()]
+    if not bl:
+        return ""
+    hit = sk.get("hit")
+    hits = set()
+    if isinstance(hit, int) and not isinstance(hit, bool):
+        hits = {hit}
+    elif isinstance(hit, (list, tuple)):
+        hits = {h for h in hit if isinstance(h, int)}
+    lis = "".join('<li%s>%s</li>' % (' class="hit"' if i in hits else "", esc(b)) for i, b in enumerate(bl))
+    return ('        <div class="sketch sk-slide">%s'
+            '<div class="sk-slide-t">%s</div><ul>%s</ul></div>\n'
+            % (_sk_tag("slides"), esc(sk.get("title", "")), lis))
+
+
+def _sk_bars(sk):
+    unit = str(sk.get("unit", ""))
+    items = []
+    for it in (sk.get("items") or [])[:8]:
+        if not isinstance(it, (list, tuple)) or len(it) < 2:
+            continue
+        k, raw = str(it[0]), str(it[1]).strip()
+        u = unit
+        if raw.endswith("%"):
+            raw, u = raw[:-1], "%"
+        try:
+            v = float(raw)
+        except ValueError:
+            continue
+        items.append((k, v, ("%g" % v) + u))
+    if not items:
+        return ""
+    mx = max(v for _, v, _ in items) or 1.0
+    rows = []
+    for k, v, label in items:
+        rows.append('<div class="sk-bar%s"><span class="sk-bar-k">%s</span>'
+                    '<span class="sk-bar-tr"><i style="width:%.1f%%"></i></span>'
+                    '<b class="sk-bar-v">%s</b></div>'
+                    % (" top" if v == mx else "", esc(k), max(0.0, min(100.0, 100.0 * v / mx)), esc(label)))
+    return '        <div class="sketch sk-bars">%s%s</div>\n' % (_sk_tag("bars"), "".join(rows))
+
+
+def _sk_compare(sk):
+    cols = [str(c) for c in (sk.get("cols") or [])[:4]]
+    rows = [r for r in (sk.get("rows") or [])[:6] if isinstance(r, (list, tuple)) and len(r) >= 2]
+    if len(cols) < 2 or not rows:
+        return ""
+    win = sk.get("win")
+    win = win if isinstance(win, int) and not isinstance(win, bool) else -1
+    head = '<tr><th class="sk-cmp-k">%s</th>' % esc(sk.get("label", "") or " ")
+    for i, c in enumerate(cols):
+        head += '<th%s>%s</th>' % (' class="win"' if i == win else "", esc(c))
+    head += "</tr>"
+    body = []
+    for r in rows:
+        cells = '<td class="sk-cmp-k">%s</td>' % esc(r[0])
+        for i in range(len(cols)):
+            v = r[i + 1] if i + 1 < len(r) else ""
+            cells += '<td%s>%s</td>' % (' class="win"' if i == win else "", esc(v))
+        body.append("<tr>%s</tr>" % cells)
+    return ('        <div class="sketch sk-cmpw">%s<table class="sk-cmp">%s%s</table></div>\n'
+            % (_sk_tag("compare"), head, "".join(body)))
+
+
+def sketch_html(sk):
+    if not isinstance(sk, dict):
+        return ""
+    t = str(sk.get("type", "")).strip().lower()
+    try:
+        if t == "flow":
+            return _sk_flow(sk)
+        if t == "slides":
+            return _sk_slides(sk)
+        if t == "bars":
+            return _sk_bars(sk)
+        if t == "compare":
+            return _sk_compare(sk)
+    except Exception:
+        return ""
+    return ""
+
+
 def figures_html(items, url=""):
     """整张图文卡就是一个链接：跳回原片那一帧。"""
     out = []
@@ -221,6 +420,7 @@ def figures_html(items, url=""):
         kind = '<em class="kind">%s</em>' % esc(f["kind"]) if f.get("kind") else ""
         note = '          <p class="note">%s</p>\n' % f["note"] if f.get("note") else ""
         stamp = '<span class="t">%s</span>' % esc(f.get("t", ""))
+        sketch = sketch_html(f.get("sketch"))
         if url and f.get("t"):
             out.append(
                 '      <a class="fig" href="%s" target="_blank" rel="noopener">\n'
@@ -228,12 +428,13 @@ def figures_html(items, url=""):
                 '          %s%s\n'
                 '        </div>\n'
                 '        <div class="body">\n'
+                '%s'
                 '          <p class="what">%s</p>\n'
                 '          <p class="read">%s</p>\n'
                 '%s'
                 '        </div>\n'
                 '      </a>\n' % (esc(deep_link(url, f.get("t", ""))), stamp, kind,
-                                 f.get("what", ""), f.get("read", ""), note)
+                                 sketch, f.get("what", ""), f.get("read", ""), note)
             )
         else:
             out.append(
@@ -242,11 +443,12 @@ def figures_html(items, url=""):
                 '          %s%s\n'
                 '        </div>\n'
                 '        <div class="body">\n'
+                '%s'
                 '          <p class="what">%s</p>\n'
                 '          <p class="read">%s</p>\n'
                 '%s'
                 '        </div>\n'
-                '      </div>\n' % (stamp, kind, f.get("what", ""), f.get("read", ""), note)
+                '      </div>\n' % (stamp, kind, sketch, f.get("what", ""), f.get("read", ""), note)
             )
     return '    <div class="figs">\n%s    </div>\n' % "".join(out)
 
@@ -295,9 +497,9 @@ def section_html(s, url=""):
     if s.get("axis"):
         body += axis_html(s["axis"])
     if s.get("steps"):
-        body += steps_html(s["steps"])
+        body += steps_html(s["steps"], url)
     if s.get("traps"):
-        body += traps_html(s["traps"])
+        body += traps_html(s["traps"], url)
     if s.get("gloss"):
         body += gloss_html(s["gloss"])
     return (
@@ -319,6 +521,10 @@ def header_html(m, thesis):
     blurb = ""
     if m.get("简介"):
         blurb = '    <p class="blurb"><b>简介</b>%s</p>\n\n' % m["简介"]
+    kwline = ""
+    if m.get("关键词"):
+        kwline = '    <p class="kwline">%s</p>\n\n' % "".join(
+            '<span>#%s</span>' % esc(k) for k in m["关键词"][:6])
     return (
         '  <header id="s0">\n'
         '    <div class="topline">\n'
@@ -350,7 +556,7 @@ def header_html(m, thesis):
          esc(m.get("时长", "")), m.get("作者主页", ""), esc(m.get("作者", "")),
          m.get("视频链接", ""), esc(m.get("编号", "")),
          esc(m.get("日期", "")), esc(m.get("分类", "")),
-         blurb, thesis.get("text", ""), foot)
+         blurb + kwline, thesis.get("text", ""), foot)
 
 
 def footer_html(m, f):
@@ -401,6 +607,8 @@ def rail_html(m, sections):
         )
 
     return (
+        '<!-- ===== 顶部阅读进度条 ===== -->\n'
+        '<div class="prog" id="prog" aria-hidden="true"></div>\n\n'
         '<!-- ===== 移动端目录抽屉（<1024px 时代替 rail） ===== -->\n'
         '<button class="tabtoc" id="tabtoc" aria-controls="drawer" aria-expanded="false">目录</button>\n'
         '<div class="scrim" id="scrim" aria-hidden="true"></div>\n'
@@ -414,7 +622,8 @@ def rail_html(m, sections):
         '  <span class="fill" id="railFill" aria-hidden="true"></span>\n'
         '\n%s'
         '</nav>\n\n'
-        '<button class="totop" id="totop" aria-label="回到顶部" title="回到顶部">↑</button>\n\n'
+        '<button class="totop" id="totop" aria-label="回到顶部" title="回到顶部">↑</button>\n'
+        '<button class="snap" id="snap" type="button" title="把整页导成一张长图，手机上直接看">▤转长图</button>\n\n'
     ) % (esc(m.get("主词", "")), "".join(drawer), "".join(out))
 
 
@@ -433,9 +642,16 @@ def render(spec):
     return body + rail_html(m, secs) + script_of(TEMPLATE)
 
 
+def template(path=None):
+    """模板只读一次：一次 run.py 里要出 HTML、取 CSS、取脚本，重复读盘没必要。"""
+    p = path or TEMPLATE
+    if p not in _TPL:
+        _TPL[p] = io.open(p, encoding="utf-8").read()
+    return _TPL[p]
+
+
 def script_of(tpl_path):
-    tpl = io.open(tpl_path, encoding="utf-8").read()
-    m = re.search(r"<script>.*?</script>", tpl, re.S)
+    m = re.search(r"<script>.*?</script>", template(tpl_path), re.S)
     return m.group(0) + "\n</body>\n</html>\n"
 
 
@@ -451,8 +667,7 @@ def icon_letter(m):
 
 
 def build_html(spec):
-    tpl = io.open(TEMPLATE, encoding="utf-8").read()
-    head = tpl.split("<body>")[0]
+    head = template().split("<body>")[0]
     title = spec["meta"].get("全标题") or spec["meta"].get("主词", "")
     head = re.sub(r"<title>.*?</title>", "<title>%s · 速读报告</title>" % esc(title), head)
     head = head.replace("{{图标字}}", esc(icon_letter(spec["meta"])))
@@ -466,28 +681,39 @@ def md_cell(s):
     return plain(s).replace("|", "/")
 
 
+def yaml_q(s):
+    """frontmatter 里的字符串：带冒号 / 井号 / 引号 / 方括号就先套双引号，
+    否则 Obsidian 会把「Vibe Coding：术语」这行标题截断，书架也就读不到。"""
+    s = str(s or "").strip()
+    if not s:
+        return '""'
+    if re.search(r'[:#\[\]{}",\n\t]', s) or s[0] in "-?&*!|>'%@`" or s != s.strip():
+        return '"%s"' % s.replace("\\", "\\\\").replace('"', '\\"')
+    return s
+
+
 def build_note(spec):
     m = spec["meta"]
     title = m.get("全标题") or m.get("主词", "")
     lines = [
         "---",
-        "title: %s" % title,
-        "source: %s" % m.get("视频链接", ""),
-        "bvid: %s" % m.get("编号", ""),
-        "author: %s" % m.get("作者", ""),
-        "duration: %s" % m.get("时长", ""),
-        "category: %s" % m.get("分类", ""),
-        "collected: %s" % m.get("日期", ""),
+        "title: %s" % yaml_q(title),
+        "source: %s" % yaml_q(m.get("视频链接", "")),
+        "bvid: %s" % yaml_q(m.get("编号", "")),
+        "author: %s" % yaml_q(m.get("作者", "")),
+        "duration: %s" % yaml_q(m.get("时长", "")),
+        "category: %s" % yaml_q(m.get("分类", "")),
+        "collected: %s" % yaml_q(m.get("日期", "")),
         "tier: %s" % tier_of(m),
         "style: brutal",
     ]
     kws = m.get("关键词") or []
     if kws:
-        lines.append("keywords: [%s]" % ", ".join(kws))
+        lines.append("keywords: [%s]" % ", ".join(yaml_q(k) for k in kws))
     if m.get("简介"):
-        lines.append("description: %s" % plain(m["简介"]))
+        lines.append("description: %s" % yaml_q(plain(m["简介"])))
     if m.get("原标题") and m.get("原标题") != title:
-        lines.append("original_title: %s" % m["原标题"])
+        lines.append("original_title: %s" % yaml_q(m["原标题"]))
     lines += ["tags:", "  - 视频笔记"]
     for t in m.get("tags", []) or []:
         lines.append("  - %s" % t)
@@ -544,11 +770,13 @@ def build_note(spec):
             lines.append("")
         if s.get("steps"):
             for i, st in enumerate(s["steps"], 1):
-                lines.append("%d. **%s**：%s" % (i, plain(st.get("h", "")), plain(st.get("p", ""))))
+                at = "（%s）" % st["t"] if st.get("t") else ""
+                lines.append("%d. **%s**%s：%s" % (i, plain(st.get("h", "")), at, plain(st.get("p", ""))))
             lines.append("")
         if s.get("traps"):
             for t in s["traps"]:
-                lines.append("- **%s**：%s" % (plain(t.get("h", "")), plain(t.get("p", ""))))
+                at = "（%s）" % t["t"] if t.get("t") else ""
+                lines.append("- **%s**%s：%s" % (plain(t.get("h", "")), at, plain(t.get("p", ""))))
             lines.append("")
         if s.get("gloss"):
             for k, v in s["gloss"]:
@@ -559,6 +787,60 @@ def build_note(spec):
                 lines += ["> [!note]- 深入：%s" % plain(d.get("h", "")), "> %s" % plain(d.get("p", "")), ""]
     lines += ["---", "", "← 返回 [[00-总台]] · 书架 [[00-书架.html|书架]]", ""]
     return "\n".join(lines)
+
+
+def sketch_problems(f):
+    """figures[].sketch 的规模与语法检查：图是画回报告的门面，画歪了不如不画。"""
+    sk = f.get("sketch")
+    if sk is None:
+        return []
+    t = f.get("t") or "?"
+    if not isinstance(sk, dict):
+        return ["图文 %s 的 sketch 要是对象（type: flow / slides / bars / compare）" % t]
+    tp = str(sk.get("type", "")).strip().lower()
+    if tp not in SKETCH_TYPES:
+        return ["图文 %s 的 sketch.type 不认识：%s（只认 flow / slides / bars / compare）" % (t, tp)]
+    out = []
+    if not sketch_html(sk):
+        out.append("图文 %s 的 sketch 画不出来（缺必填字段，见 spec.md）" % t)
+    if tp == "flow":
+        ns = sk.get("nodes") or []
+        es = sk.get("edges") or []
+        if not 2 <= len(ns) <= 6:
+            out.append("图文 %s 的 flow 节点要 2–6 个，实际 %d" % (t, len(ns)))
+        if len(es) > 10:
+            out.append("图文 %s 的 flow 连线最多 10 条，实际 %d" % (t, len(es)))
+        ids = set()
+        for i, n in enumerate(ns):
+            if isinstance(n, dict):
+                ids.add(str(n.get("id") or "n%d" % (i + 1)))
+                lab = str(n.get("label", ""))
+            else:
+                ids.add("n%d" % (i + 1))
+                lab = str(n)
+            if len(lab) > 12:
+                out.append("图文 %s 的 flow 节点标签太长（≤12 字）：%s" % (t, lab[:14]))
+        bad = [e for e in es if isinstance(e, (list, tuple)) and len(e) >= 2
+               and (e[0] not in ids or e[1] not in ids)]
+        if bad:
+            out.append("图文 %s 的 flow 连线指向不存在的节点：%s"
+                       % (t, "、".join("%s→%s" % (b[0], b[1]) for b in bad[:3])))
+    elif tp == "slides":
+        bl = sk.get("bullets") or []
+        if not 2 <= len(bl) <= 6:
+            out.append("图文 %s 的 slides 要点要 2–6 条，实际 %d" % (t, len(bl)))
+    elif tp == "bars":
+        it = sk.get("items") or []
+        if not 2 <= len(it) <= 6:
+            out.append("图文 %s 的 bars 数据要 2–6 条，实际 %d" % (t, len(it)))
+    elif tp == "compare":
+        cols = sk.get("cols") or []
+        rows = sk.get("rows") or []
+        if not 2 <= len(cols) <= 4:
+            out.append("图文 %s 的 compare 对比列要 2–4 列，实际 %d" % (t, len(cols)))
+        if not 1 <= len(rows) <= 6:
+            out.append("图文 %s 的 compare 对比行要 1–6 行，实际 %d" % (t, len(rows)))
+    return out
 
 
 def validate(spec):
@@ -620,6 +902,21 @@ def validate(spec):
                 warn.append("图文 %s 没有画面转写：图里写了什么必须落成文字" % f.get("t"))
             if not (f.get("read") or "").strip():
                 warn.append("图文 %s 没有解读：转写不是目的，要说这张图改变了什么判断" % f.get("t"))
+            for msg in sketch_problems(f):
+                warn.append(msg)
+        for st in s.get("steps") or []:
+            if st.get("t") and not re.match(r"^\d{1,2}:\d{2}", str(st["t"])):
+                warn.append("步骤「%s」时间码写法不对（形如 03:12）" % plain(st.get("h", ""))[:12])
+        for tp in s.get("traps") or []:
+            if tp.get("t") and not re.match(r"^\d{1,2}:\d{2}", str(tp["t"])):
+                warn.append("坑「%s」时间码写法不对（形如 06:40）" % plain(tp.get("h", ""))[:12])
+
+    if not m.get("视频链接"):
+        stamps = sum(len(s.get("quotes") or []) + len(s.get("figures") or [])
+                     + len(s.get("steps") or []) + len(s.get("traps") or [])
+                     + len(s.get("chapters") or []) for s in secs)
+        if stamps:
+            warn.append("meta.视频链接 为空：%d 处时间码只能显示、点不动" % stamps)
 
     rec = spec.get("recall") or []
     if rec:
@@ -635,6 +932,35 @@ def validate(spec):
     return warn
 
 
+def build(spec_path, out=None, md=None, quiet=False):
+    """spec.json → 报告 / 笔记。给 run.py 直接调用，省掉一次解释器启动。"""
+    spec = json.load(io.open(spec_path, encoding="utf-8"))
+    warns = validate(spec)
+    res = {"html": None, "md": None, "warns": warns, "kb": 0.0}
+    if not quiet:
+        for w in warns:
+            print("⚠ %s" % w)
+
+    need_html = out or not md
+    html = build_html(spec) if need_html else ""
+    if out:
+        os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
+        io.open(out, "w", encoding="utf-8", newline="\n").write(html)
+        res["html"] = out
+        res["kb"] = len(html.encode("utf-8")) / 1024.0
+        if not quiet:
+            print("HTML → %s（%.1f KB）" % (out, res["kb"]))
+    if md:
+        os.makedirs(os.path.dirname(os.path.abspath(md)) or ".", exist_ok=True)
+        io.open(md, "w", encoding="utf-8", newline="\n").write(build_note(spec))
+        res["md"] = md
+        if not quiet:
+            print("笔记 → %s" % md)
+    if not out and not md:
+        sys.stdout.write(html)
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description="规格 JSON → 新粗野版报告 HTML / 笔记")
     ap.add_argument("spec")
@@ -642,25 +968,8 @@ def main():
     ap.add_argument("--md", help="同时输出 Obsidian 笔记")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
-
-    spec = json.load(io.open(a.spec, encoding="utf-8"))
-    warn = validate(spec)
-    if not a.quiet:
-        for w in warn:
-            print("⚠ %s" % w)
-
-    html = build_html(spec)
-    if a.out:
-        os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
-        io.open(a.out, "w", encoding="utf-8", newline="\n").write(html)
-        print("HTML → %s（%.1f KB）" % (a.out, len(html.encode("utf-8")) / 1024.0))
-    if a.md:
-        os.makedirs(os.path.dirname(os.path.abspath(a.md)) or ".", exist_ok=True)
-        io.open(a.md, "w", encoding="utf-8", newline="\n").write(build_note(spec))
-        print("笔记 → %s" % a.md)
-    if not a.out and not a.md:
-        sys.stdout.write(html)
-    return 1 if any("缺字段" in w for w in warn) else 0
+    res = build(a.spec, a.out, a.md, a.quiet)
+    return 1 if any("缺字段" in w for w in res["warns"]) else 0
 
 
 if __name__ == "__main__":

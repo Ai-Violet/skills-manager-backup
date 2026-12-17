@@ -167,6 +167,14 @@ h2 em{font-style:normal;background:var(--red);color:var(--white);padding:0 7px}
 .trap p b{color:var(--ink);font-weight:900}
 .trap p i{font-style:normal;color:var(--red);font-weight:900}
 
+/* 步骤 / 坑 带时间码时，整张卡也是一个 <a>：行内只多一个小时间码，不加按钮 */
+a.step,a.trap{color:inherit;text-decoration:none;transition:transform .12s linear,box-shadow .12s linear}
+a.step:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+a.trap:hover{background:var(--yellow)}
+.tt{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--red);margin-left:8px;padding:0 4px;border:1.5px solid currentColor;vertical-align:1px}
+.step.bad .tt{color:var(--white)}
+.step.up .tt{color:var(--yellow)}
+
 /* ---------- 术语 ---------- */
 .gloss{display:grid;grid-template-columns:1fr 1fr;gap:0;border:var(--bd);background:var(--white);box-shadow:var(--hard)}
 .gloss div{padding:16px 20px;border-bottom:2.5px solid var(--ink)}
@@ -228,6 +236,52 @@ a.fig:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
 .fig .read::before{content:"读出";font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--red);margin-right:8px;vertical-align:2px}
 .fig .note{font-size:11.5px;color:#5b574e;line-height:1.7;border-top:2px dotted #c9c1b2;padding-top:7px}
 
+/* ---------- 画面重绘（figures[].sketch：把原片画面用代码画回来） ---------- */
+.sketch{margin:0 0 10px;border:2.5px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);padding:10px 12px 12px;position:relative}
+.sk-tag{
+  display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;
+  color:var(--paper);background:var(--red);padding:2px 6px;margin-bottom:8px;
+}
+.sk-svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.sk-svg .sk-box{fill:var(--white);stroke:var(--ink);stroke-width:3}
+.sk-svg .sk-n.sk-t-yellow .sk-box{fill:var(--yellow)}
+.sk-svg .sk-n.sk-t-red .sk-box{fill:var(--red)}
+.sk-svg .sk-n.sk-t-ink .sk-box{fill:var(--ink)}
+.sk-svg .sk-t{fill:var(--ink);font-family:var(--sans);font-weight:900}
+.sk-svg .sk-sub{fill:var(--muted);font-family:var(--mono);font-weight:500}
+.sk-svg .sk-n.sk-t-red .sk-t,.sk-svg .sk-n.sk-t-ink .sk-t{fill:var(--paper)}
+.sk-svg .sk-n.sk-t-red .sk-sub,.sk-svg .sk-n.sk-t-ink .sk-sub{fill:var(--paper);opacity:.82}
+.sk-svg .sk-e{stroke:var(--ink);stroke-width:2.5;fill:none}
+.sk-svg .sk-ah{fill:var(--ink)}
+.sk-svg .sk-elb{fill:var(--white);stroke:var(--ink);stroke-width:2}
+.sk-svg .sk-et{fill:var(--ink);font-family:var(--mono);font-weight:700}
+/* slides：幻灯片要点页 */
+.sk-slide{background:var(--white);padding:0}
+.sk-slide .sk-tag{margin:10px 12px 8px}
+.sk-slide-t{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:8px 12px}
+.sk-slide ul{list-style:none;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.sk-slide li{font-size:14px;line-height:1.5;padding:5px 10px 5px 24px;position:relative;border:2px solid var(--ink);background:var(--paper)}
+.sk-slide li::before{content:"■";position:absolute;left:8px;top:4px;font-size:10px;color:var(--red)}
+.sk-slide li.hit{background:var(--yellow);font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+/* bars：数字条 */
+.sk-bars{background:var(--white);display:flex;flex-direction:column;gap:8px}
+.sk-bars .sk-tag{align-self:flex-start}
+.sk-bar{display:grid;grid-template-columns:minmax(48px,auto) 1fr auto;gap:10px;align-items:center}
+.sk-bar-k{font-family:var(--mono);font-size:12.5px;font-weight:700}
+.sk-bar-tr{display:block;height:22px;border:2.5px solid var(--ink);background:var(--paper)}
+.sk-bar-tr i{display:block;height:100%;background:var(--ink)}
+.sk-bar.top .sk-bar-tr i{background:var(--red)}
+.sk-bar-v{font-family:var(--mono);font-size:12.5px;font-weight:700}
+/* compare：对比表（整张表自带外框，不套 .sketch 的框） */
+.sk-cmpw{padding:0;border:0;background:none;box-shadow:none}
+.sk-cmpw .sk-tag{margin:0 0 6px}
+.sk-cmp{width:100%;border-collapse:collapse;font-size:13px;background:var(--white);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);table-layout:fixed}
+.sk-cmp th,.sk-cmp td{border:2px solid var(--ink);padding:8px 10px;text-align:left;line-height:1.55;vertical-align:top}
+.sk-cmp th{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12.5px;font-weight:700}
+.sk-cmp th.win{background:var(--red)}
+.sk-cmp th.sk-cmp-k,.sk-cmp td.sk-cmp-k{background:var(--paper);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:12px;white-space:nowrap;width:22%}
+.sk-cmp td.win{background:var(--yellow);font-weight:700}
+
 /* ---------- 速查表 ---------- */
 .matrix{margin-top:26px;border:var(--bd);background:var(--white);box-shadow:var(--hard);overflow-x:auto}
 .matrix table{width:100%;border-collapse:collapse;font-size:13px}
@@ -284,6 +338,20 @@ a.fig:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
   font-weight:700;margin-right:10px;vertical-align:1px;
 }
 .blurb b::after{content:" ·";color:#c9c1b2}
+
+/* ---------- 关键词标签（meta.关键词，人话搜索词，一眼扫到） ---------- */
+.kwline{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kwline span{
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.02em;
+  background:var(--white);border:2px solid var(--ink);padding:2px 8px;box-shadow:2px 2px 0 var(--ink);
+}
+.kwline span:first-child{background:var(--yellow)}
+
+/* ---------- 顶部阅读进度条 ---------- */
+.prog{
+  position:fixed;left:0;top:0;height:4px;width:0;z-index:90;background:var(--red);
+  border-right:2px solid var(--ink);pointer-events:none;transition:width .08s linear;
+}
 
 /* ---------- 页脚 ---------- */
 footer{margin-top:74px;border-top:3px solid var(--ink);padding:32px 0 56px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
@@ -347,6 +415,22 @@ header,section{scroll-margin-top:24px}
 .totop:hover{background:var(--red);color:var(--white)}
 .totop:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
 .totop:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ---------- 转长图（右下角，零依赖，失败退回打印） ---------- */
+.snap{
+  position:fixed;right:16px;bottom:78px;z-index:61;
+  background:var(--ink);color:var(--paper);
+  border:3px solid var(--ink);box-shadow:4px 4px 0 var(--red);
+  padding:10px 12px;cursor:pointer;
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1;
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease,color .12s ease;
+}
+.snap:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--red)}
+.snap:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--red)}
+.snap:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.snap[data-busy="1"]{background:var(--yellow);color:var(--ink);cursor:progress}
+.snap[data-done="1"]{background:var(--red);color:var(--white);letter-spacing:.06em}
+@media (max-width:640px){.snap{bottom:72px;right:12px;padding:9px 10px;font-size:10px}}
 
 /* ---------- 移动端目录抽屉（<1024px 时代替 rail） ---------- */
 .tabtoc{
@@ -451,7 +535,8 @@ body.locked{overflow:hidden}
 @media print{
   body{background:#fff}
   .cls:hover{transform:none}
-  .tabtoc,.drawer,.scrim{display:none!important}
+  .tabtoc,.drawer,.scrim,.snap,.totop,.prog{display:none!important}
+  .fig,.sketch,.sk-cmp{break-inside:avoid}
 }
 </style>
 </head>
@@ -476,7 +561,7 @@ body.locked{overflow:hidden}
     <h1>{{英文主词}}<span class="cn"><em>{{中文强调词}}</em></span></h1>
 
     <p class="sub">
-      {{副题：一句话点出反常识，可以加 <b>强调</b>}}
+      {{副题：一句话说清这条视频讲了什么、结论是什么，可以加 <b>强调</b>}}
     </p>
 
     <dl class="metastrip">
@@ -620,6 +705,7 @@ body.locked{overflow:hidden}
 </div>
 
 <!-- ===== 移动端目录抽屉：<1024px 时 rail 隐藏，改为右边缘左滑 / 点黄标签拉出 ===== -->
+<div class="prog" id="prog" aria-hidden="true"></div>
 <button class="tabtoc" id="tabtoc" aria-controls="drawer" aria-expanded="false">目录</button>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 <nav class="drawer" id="drawer" aria-label="目录抽屉">
@@ -670,6 +756,7 @@ body.locked{overflow:hidden}
 </nav>
 
 <button class="totop" id="totop" aria-label="回到顶部" title="回到顶部">↑</button>
+<button class="snap" id="snap" type="button" title="把整页导成一张长图，手机上直接看">▤转长图</button>
 
 <script>
 (function(){
@@ -678,6 +765,7 @@ body.locked{overflow:hidden}
   var nodes = Array.prototype.slice.call(rail.querySelectorAll('.node'));
   var targets = nodes.map(function(n){ return document.getElementById(n.getAttribute('href').slice(1)); });
   var totop = document.getElementById('totop');
+  var prog = document.getElementById('prog');
   var drawer = document.getElementById('drawer');
   var tabtoc = document.getElementById('tabtoc');
   var scrim = document.getElementById('scrim');
@@ -743,6 +831,7 @@ body.locked{overflow:hidden}
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
     fill.style.height = (p * span).toFixed(1) + 'px';
+    if (prog) prog.style.width = (p * 100).toFixed(1) + '%';
 
     var line = y + window.innerHeight * 0.35, cur = 0;
     for (var i = 0; i < tops.length; i++){
@@ -774,6 +863,141 @@ body.locked{overflow:hidden}
   window.addEventListener('resize', function(){ measure(); onScroll(); });
   window.addEventListener('load', function(){ measure(); onScroll(); });
   measure(); onScroll();
+})();
+
+/* ---- 转长图：整页 → 一张 PNG（零依赖；画不出来就退回打印） ---- */
+(function(){
+  var btn = document.getElementById('snap');
+  if (!btn || !window.Promise || !window.XMLSerializer) return;
+
+  var IDLE = '▤转长图';
+  var TARGET = 2;          /* 想给到 2 倍，画面清楚 */
+  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var MAX_H = IS_IOS ? 16000 : 32000;        /* 单张画布高度上限 */
+  var MAX_AREA = IS_IOS ? 16700000 : 60000000; /* 单张画布像素上限：iPhone 只给到 1670 万，超了就白屏 */
+  var PAPER = '#F7F3E8';
+
+  function cssText(){
+    var out = '', i, j, rules;
+    for (i = 0; i < document.styleSheets.length; i++){
+      try { rules = document.styleSheets[i].cssRules; } catch (e) { rules = null; }
+      if (!rules) continue;
+      for (j = 0; j < rules.length; j++) out += rules[j].cssText + '\n';
+    }
+    if (!out){
+      var tags = document.getElementsByTagName('style');
+      for (i = 0; i < tags.length; i++) out += tags[i].textContent;
+    }
+    return out;
+  }
+
+  function svgOf(){
+    var de = document.documentElement;
+    var W = Math.max(de.clientWidth, de.scrollWidth), H = de.scrollHeight;
+    var cs = window.getComputedStyle(document.body);
+    var paper = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? PAPER : cs.backgroundColor;
+    var wrap = ['margin:0', 'padding:0', 'width:' + W + 'px', 'box-sizing:border-box',
+      'font-family:' + cs.fontFamily, 'font-size:' + cs.fontSize,
+      'line-height:' + cs.lineHeight, 'color:' + cs.color, 'background:' + paper
+    ].join(';').replace(/&/g, '&amp;').replace(/"/g, "'");
+
+    var clone = document.body.cloneNode(true);
+    var drop = clone.querySelectorAll('script, #snap, #totop, #tabtoc, #prog, .rail, .drawer, .scrim');
+    for (var k = 0; k < drop.length; k++) drop[k].parentNode.removeChild(drop[k]);
+
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">' +
+      '<foreignObject width="100%" height="100%">' +
+      '<div xmlns="http://www.w3.org/1999/xhtml" style="' + wrap + '">' +
+      '<style><![CDATA[' + cssText().replace(/]]>/g, ']] >') + ']]></style>' +
+      new XMLSerializer().serializeToString(clone) +
+      '</div></foreignObject></svg>';
+    return { W: W, H: H, paper: paper, svg: svg };
+  }
+
+  function loadImg(src){
+    return new Promise(function(res, rej){
+      var img = new Image();
+      img.onload = function(){ res(img); };
+      img.onerror = function(){ rej(new Error('render')); };
+      img.src = src;
+    });
+  }
+
+  function slice(img, s, scale){
+    var chunk = Math.floor(MAX_AREA / (s.W * scale)), rows = Math.ceil(s.H / chunk), out = [];
+    for (var i = 0; i < rows; i++){
+      var y = i * chunk, h = Math.min(chunk, s.H - y);
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(s.W * scale); cv.height = Math.round(h * scale);
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = s.paper; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, y, s.W, h, 0, 0, cv.width, cv.height);
+      out.push(cv);
+    }
+    return out;
+  }
+
+  function save(cv, name){
+    return new Promise(function(res, rej){
+      function done(msec){ res(msec || 0); }
+      if (!cv.toBlob){ res(0); return; }
+      cv.toBlob(function(b){
+        if (!b){ rej(new Error('blob')); return; }
+        var url = URL.createObjectURL(b);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+        done(b.size);
+      }, 'image/png');
+    });
+  }
+
+  function run(){
+    if (btn.getAttribute('data-busy') === '1') return;
+    btn.setAttribute('data-busy', '1');
+    btn.textContent = '生成中…';
+
+    /* 折叠的「深入层」先全展开，拍完再收回去 */
+    var opened = [], ds = document.getElementsByTagName('details'), i;
+    for (i = 0; i < ds.length; i++){ if (!ds[i].open){ opened.push(ds[i]); ds[i].open = true; } }
+
+    function restore(){ for (var k = 0; k < opened.length; k++) opened[k].open = false; }
+
+    Promise.resolve().then(function(){
+      var s = svgOf();
+      var scale = TARGET;
+      while (scale > 1 && s.H * scale > MAX_H) scale = Math.round((scale - 0.1) * 10) / 10;
+      /* data URL 而不是 blob：file:// 打开时 blob 会把画布弄脏，导不出来 */
+      return loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.svg))
+        .then(function(img){ return { s: s, scale: scale, list: slice(img, s, scale) }; });
+    }).then(function(r){
+      var name = (document.title || 'report').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'report';
+      var many = r.list.length > 1, chain = Promise.resolve();
+      r.list.forEach(function(cv, idx){
+        chain = chain.then(function(){
+          return save(cv, many ? name + '-' + (idx + 1) + 'of' + r.list.length + '.png' : name + '.png');
+        });
+      });
+      return chain.then(function(){ return { w: Math.round(r.s.W * r.scale), h: Math.round(r.s.H * r.scale) }; });
+    }).then(function(r){
+      btn.removeAttribute('data-busy');
+      btn.setAttribute('data-done', '1');
+      btn.textContent = '已存 ' + r.w + '×' + r.h;
+      setTimeout(function(){ btn.removeAttribute('data-done'); btn.textContent = IDLE; }, 2600);
+      restore();
+    }).catch(function(){
+      btn.removeAttribute('data-busy');
+      btn.textContent = IDLE;
+      restore();
+      /* 老 Safari 或被策略拦住时画布会失败：退回打印，电脑存 PDF、手机存到「文件」 */
+      alert('这个浏览器直接出图失败，改用打印保存：打印对话框里选「另存为 PDF」或「存储到文件」。');
+      window.print();
+    });
+  }
+
+  btn.addEventListener('click', run);
 })();
 </script>
 

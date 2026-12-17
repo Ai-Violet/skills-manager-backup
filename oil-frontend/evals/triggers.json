@@ -107,6 +107,16 @@
       "should_trigger": true
     },
     {
+      "id": "implicit-first-load",
+      "query": "首页打开很慢，还没点导出就下载了整套表格库，帮我优化。",
+      "should_trigger": true
+    },
+    {
+      "id": "implicit-state-conflict",
+      "query": "列表的 isLoading 和 isEmpty 有时同时为真，帮我理顺状态判断。",
+      "should_trigger": true
+    },
+    {
       "id": "implicit-motion",
       "query": "鼠标经过导航项时滑块总跳回原位，请检查实现。",
       "should_trigger": true

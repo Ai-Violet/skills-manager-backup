@@ -8,7 +8,7 @@
   "source": {
     "type": "git",
     "ref": "https://github.com/oil-oil/beautify-github-readme",
-    "subpath": "skills\\beautify-github-readme",
+    "subpath": "skills/beautify-github-readme",
     "branch": null
   }
 }

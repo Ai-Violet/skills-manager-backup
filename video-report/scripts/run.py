@@ -17,6 +17,7 @@
 
 import argparse
 import importlib
+import json
 import os
 import sys
 import time
@@ -74,6 +75,8 @@ def main():
 
     fails = warns = 0
     cov_fail = []
+    cov_unknown = []
+    gate_fail = []
     if a.spec:
         if not a.out:
             sys.exit("缺 --out")
@@ -110,13 +113,21 @@ def main():
             n_ok, n_all, n_miss, r_n = cov["numbers"]
             qs = cov.get("quotes") or []
             q_ok = sum(1 for row in qs if row[0] != "miss")
-            if r_t < a.min:
+            # R6：None = 无法检测（分母为空），不是 100%
+            if r_t is None:
+                cov_unknown.append("专名覆盖无法检测")
+            elif r_t < a.min:
                 cov_fail.append("专名覆盖 %.0f%% < %.0f%%" % (r_t * 100, a.min * 100))
-            if n_all and r_n < 0.6:
+            if n_all and r_n is not None and r_n < 0.6:
                 cov_fail.append("数字覆盖 %.0f%% < 60%%" % (r_n * 100))
-            print("覆盖：%s 专名 %.0f%%（%d/%d）· 数字 %.0f%%（%d/%d）· 原话 %d/%d 对上"
-                  % ("✓" if not cov_fail else "✗", r_t * 100, t_ok, t_all,
-                     r_n * 100 if n_all else 100, n_ok, n_all, q_ok, len(qs)))
+            elif n_all and r_n is None:
+                cov_unknown.append("数字覆盖无法检测")
+
+            def _p(v):
+                return "无法检测" if v is None else "%.0f%%" % (v * 100)
+            print("覆盖：%s 专名 %s（%d/%d）· 数字 %s（%d/%d）· 原话 %d/%d 对上"
+                  % ("✓" if not cov_fail else "✗", _p(r_t), t_ok, t_all,
+                     _p(r_n), n_ok, n_all, q_ok, len(qs)))
             if t_miss:
                 print("      漏了专名：%s" % "、".join(t_miss[:12]))
             if n_miss:
@@ -128,7 +139,31 @@ def main():
                 print("✗ 覆盖度没过：%s —— 补内容或删掉原片没有的，再跑一次。" % "；".join(cov_fail))
             mark("覆盖")
 
-    if a.vault and not cov_fail:
+            # 闸门：查「多」——报告写了、原片没有。与覆盖度（查「漏」）互补。
+            gate = importlib.import_module("gate")
+            try:
+                g = gate.analyse(json.load(open(a.spec, encoding="utf-8")),
+                                 a.transcript, 0.40, gate.SUPP_MAX)
+            except Exception as e:
+                print("闸门：运行失败 %s（这不等于通过）" % e)
+                gate_fail.append("闸门运行失败：%s" % e)
+            else:
+                hard = g.get("hard") or []
+                print("闸门：%s %d 条硬性问题（查「报告有、原片没有」）"
+                      % ("✓" if not hard else "✗", len(hard)))
+                for code, msg, where, text in hard[:12]:
+                    print("      ✗ %s %s  %s  %s" % (code, msg, where, str(text)[:40]))
+                if hard:
+                    gate_fail.append("%d 条硬性问题" % len(hard))
+                if g.get("supp_ratio") is not None and g["supp_ratio"] > gate.SUPP_MAX:
+                    print("      · 整理者补充占比 %.0f%% > %.0f%%"
+                          % (g["supp_ratio"] * 100, gate.SUPP_MAX * 100))
+            mark("闸门")
+
+    if cov_unknown:
+        print("? 无法检测：%s —— 这不等于「没问题」，只等于「这次没测到」。" % "；".join(cov_unknown))
+
+    if a.vault and not cov_fail and not gate_fail:
         res = library.build(a.vault, a.today)
         print("书架：%d 本 → %s" % (res["count"], os.path.basename(res["shelf"])))
         print("总台：%s" % ("已重排" if res["dashboard"] else "跳过（没找到 vr 标记块）"))
@@ -141,7 +176,7 @@ def main():
     if a.time:
         print("耗时：%s · 总 %.2fs" % (" / ".join("%s %.2fs" % m for m in marks),
                                      time.perf_counter() - t0))
-    return 1 if cov_fail else 0
+    return 1 if (cov_fail or gate_fail) else 0
 
 
 if __name__ == "__main__":

@@ -49,6 +49,54 @@ def latin_terms(text):
     return [w for w, n in c.most_common() if n >= 2 or w[:1].isupper()][:28]
 
 
+# 中文术语识别用的停用二元组（虚词/泛用动词，出现在任何话题里都不算专名）
+ZH_STOP_BIGRAM = set("""
+我们 你们 他们 这个 那个 就是 然后 但是 因为 所以 如果 可以 需要 一个 一些 这样 那样
+什么 怎么 时候 现在 已经 还是 或者 而且 虽然 不过 其实 当然 觉得 知道 看到 说到 讲的
+来说 来看 一下 一种 一直 一定 一样 起来 出来 过来 下来 上来 里面 外面 上面 下面 前面
+后面 之间 之后 之前 当中 通过 进行 使用 以及 等等 之类 不是 没有 不能 不会 不要 可能
+应该 必须 只是 还有 并且 同时 于是 那么 这里 那里 哪儿 大家 自己 东西 事情 问题 方法
+方式 情况 地方 部分 内容 结果 原因 时候 方面 过程 感觉 认为 表示 出现 发生 开始 结束
+""".split())
+
+# 明显是技术/专名的中文后缀（「XX方案」「XX协议」「XX算法」的 XX 值得跟踪）
+ZH_TERM_SUFFIX = ("方案", "协议", "算法", "框架", "引擎", "模式", "机制", "架构", "格式", "编码")
+
+
+def zh_terms(text, top=20):
+    """中文专名：高频二字组 + 技术后缀词。
+
+    纯中文视频里 latin_terms() 的分母恒为空，导致专名覆盖率恒 100%（假阳性）。
+    这里补上 CJK 分母，让中文跑题也能被检测到。
+    """
+    c = Counter()
+    for block in re.findall(r"[\u4e00-\u9fa5]+", text):
+        for i in range(len(block) - 1):
+            g = block[i:i + 2]
+            if g in ZH_STOP_BIGRAM:
+                continue
+            if any(ch in "的了是在和与及或而就都也还很更最不没有一个" for ch in g):
+                continue
+            c[g] += 1
+    # 阈值随文本长度自适应：短文（< 800 字）出现 2 次就算，长文才要求 3 次。
+    # 固定阈值 3 会让 65 字这类短稿分母恒为空 —— 又变回「无法检测」。
+    han = len(re.findall(r"[\u4e00-\u9fa5]", text))
+    need = 2 if han < 800 else 3
+    out = [w for w, n in c.most_common(top * 4) if n >= need][:top]
+    return out
+
+
+def terms_of(text):
+    """专名分母：拉丁专名 + 中文专名。返回 (terms, kind)。"""
+    la = latin_terms(text)
+    zh = zh_terms(text)
+    if la:
+        return la + zh, "latin+cjk" if zh else "latin"
+    if zh:
+        return zh, "cjk"
+    return [], "none"
+
+
 def _flat(s):
     """去掉标签、空白与标点，用来比对逐字原话。"""
     s = re.sub(r"<[^>]+>", "", s or "")
@@ -200,7 +248,7 @@ def run(transcript, target):
     reported = spec_text(target)
     low = reported.lower()
 
-    terms = latin_terms(said)
+    terms, term_kind = terms_of(said)
     miss_t = [t for t in terms if t.lower() not in low]
 
     years = d["years"]
@@ -217,7 +265,9 @@ def run(transcript, target):
     hit_g = sum(1 for g in gold if any(seg in reported for seg in re.split(r"[，。！？；]", g) if len(seg) >= 8))
 
     def ratio(miss, all_):
-        return 1.0 if not all_ else 1 - len(miss) / float(len(all_))
+        # R6：空分母 = 无法检测，不是「100% 通过」。
+        # 旧实现返回 1.0，把「检测器没启动」显示成「完全没问题」——假阳性最恶劣的形态。
+        return None if not all_ else 1 - len(miss) / float(len(all_))
 
     r_term = ratio(miss_t, terms)
     r_num = ratio(miss_y + miss_v + miss_p, years + vers + pcts)
@@ -226,6 +276,7 @@ def run(transcript, target):
         "chars_said": d["chars"],
         "chars_report": len(re.findall(r"[\u4e00-\u9fa5]", reported)),
         "terms": (len(terms) - len(miss_t), len(terms), miss_t, r_term),
+        "term_kind": term_kind,
         "numbers": (len(years) + len(vers) + len(pcts) - len(miss_y + miss_v + miss_p),
                     len(years) + len(vers) + len(pcts),
                     miss_y + miss_v + miss_p, r_num),
@@ -260,11 +311,20 @@ def main():
     k_ok, k_all, k_miss, r_kw = r["keywords"]
     g_ok, g_all = r["gold"]
 
-    fails = []
-    if r_term < a.min:
+    # R6：覆盖率可能是 None（= 分母为空，无法检测），不能直接比较或乘 100。
+    # 「无法检测」必须显式说出口，绝不伪装成「100% 通过」。
+    fails, unknowns = [], []
+    if r_term is None:
+        unknowns.append("专名覆盖无法检测（原片与报告都没有可识别的专名）")
+    elif r_term < a.min:
         fails.append("专名覆盖 %.0f%% < %.0f%%" % (r_term * 100, a.min * 100))
-    if n_all and r_num < 0.6:
+    if r_num is not None and n_all and r_num < 0.6:
         fails.append("数字覆盖 %.0f%% < 60%%" % (r_num * 100))
+    elif r_num is None and n_all:
+        unknowns.append("数字覆盖无法检测")
+
+    def pct(v):
+        return "无法检测" if v is None else "%.0f%%" % (v * 100)
 
     if a.json:
         print(json.dumps({
@@ -275,16 +335,19 @@ def main():
             "claims": r["claims"],
             "quotes": [{"status": st, "verbatim": st == "verbatim", "dist": dist, "fixed": fx,
                         "t": tt, "text": text} for st, tt, text, dist, fx in r["quotes"]],
-            "pass": not fails, "fails": fails,
+            "pass": not fails, "fails": fails, "unknowns": unknowns,
+            "terms_ratio": r_term, "numbers_ratio": r_num,
         }, ensure_ascii=False, indent=2))
     else:
         print("原片 %d 字 → 报告 %d 字（压缩到 %.0f%%）"
               % (r["chars_said"], r["chars_report"], 100.0 * r["chars_report"] / max(r["chars_said"], 1)))
         print("")
-        print("%s 专名 %d/%d（%.0f%%）" % ("✓" if r_term >= a.min else "✗", t_ok, t_all, r_term * 100))
+        print("%s 专名 %d/%d（%s）" % ("?" if r_term is None else ("✓" if r_term >= a.min else "✗"),
+                                     t_ok, t_all, pct(r_term)))
         if t_miss:
             print("   原片讲到、报告没提：%s" % "、".join(t_miss[:14]))
-        print("%s 数字 %d/%d（%.0f%%）" % ("✓" if (not n_all or r_num >= 0.6) else "✗", n_ok, n_all, r_num * 100))
+        print("%s 数字 %d/%d（%s）" % ("?" if r_num is None else ("✓" if (not n_all or r_num >= 0.6) else "✗"),
+                                    n_ok, n_all, pct(r_num)))
         if n_miss:
             print("   漏掉的数字：%s" % "、".join(n_miss[:14]))
         print("· 高频词 %d/%d（%.0f%%）" % (k_ok, k_all, r_kw * 100))
@@ -316,6 +379,8 @@ def main():
                     print("   近似 %d 字（多半是改了 ASR 错字；确认无误可加 \"fixed\": true）：%s  「%s」"
                           % (dist, tt, text[:40]))
         print("")
+        for u in unknowns:
+            print("? %s —— 这不等于「没问题」，只等于「这次没测到」。" % u)
         print("结论：%s" % ("覆盖度达标" if not fails else "报告脱离了原片 —— " + "；".join(fails)))
     return 1 if fails else 0
 

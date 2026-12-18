@@ -8,7 +8,7 @@
   "source": {
     "type": "skillssh",
     "ref": "vercel-labs/agent-browser/agent-browser",
-    "subpath": "skills\\agent-browser",
+    "subpath": "skills/agent-browser",
     "branch": null
   }
 }

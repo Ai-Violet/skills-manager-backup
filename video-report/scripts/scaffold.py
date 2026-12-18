@@ -852,9 +852,10 @@ def validate(spec):
     tier = tier_of(m)
     T = TIERS[tier]
     secs = spec.get("sections") or []
-    if not T["sec"][0] <= len(secs) <= T["sec"][1]:
-        warn.append("%s 级（%s，%s）建议 %d–%d 个正文章节，实际 %d 个 —— 长片不要压成短片的篇幅"
-                    % (tier, T["label"], m.get("时长", "?"), T["sec"][0], T["sec"][1], len(secs)))
+    # R5：只报上限。下限是参考值不是配额——原片只够几章就写几章，不许为了凑数拆章。
+    if len(secs) > T["sec"][1]:
+        warn.append("%s 级（%s，%s）章节 %d 个，超过上限 %d —— 合并同类章或拆卷"
+                    % (tier, T["label"], m.get("时长", "?"), len(secs), T["sec"][1]))
     ids = [s.get("id") for s in secs]
     if len(set(ids)) != len(ids):
         warn.append("section id 重复：%s" % ids)
@@ -867,21 +868,21 @@ def validate(spec):
             return sum(1 for s in secs if s.get("matrix"))
         return sum(len(s.get(key) or []) for s in secs)
 
+    # R5：只报上限，不报下限。
+    # 原片没讲够就是没讲够——报「缺」会逼模型编内容来满足脚本（机械加戏器）。
+    # 下限只在 --strict-quota 下作为信息性提示，且措辞不暗示「必须补」。
     for key, name in (("cards", "分类卡"), ("quotes", "原片原话"), ("figures", "原片图文"),
                       ("depths", "深入层"), ("matrix", "速查表")):
         lo, hi = T[key]
         n = total(key)
-        if n and not lo <= n <= hi:
-            warn.append("%s 级建议%s %d–%d 个，实际 %d 个" % (tier, name, lo, hi, n))
-        elif not n and lo > 0 and key in ("quotes", "depths"):
-            warn.append("%s 级（%s）缺%s：长片要贴回原片，不能只留结论" % (tier, m.get("时长", "?"), name))
+        if n > hi:
+            warn.append("%s 级%s %d 个，超过上限 %d：内容多先砍%s或拆卷"
+                        % (tier, name, n, hi, name))
 
     n_trap = total("traps")
     lo_t, hi_t = T["traps"]
-    if n_trap < lo_t:
-        warn.append("%s 级建议坑 ≥%d 条，实际 %d 条" % (tier, lo_t, n_trap))
-    elif n_trap > hi_t:
-        warn.append("%s 级坑最多 %d 条，实际 %d 条，多余的并进深入层" % (tier, hi_t, n_trap))
+    if n_trap > hi_t:
+        warn.append("%s 级坑 %d 条，超过上限 %d：多余的并进深入层" % (tier, n_trap, hi_t))
 
     for s in secs:
         for c in s.get("cards") or []:

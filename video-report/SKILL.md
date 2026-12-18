@@ -1,6 +1,6 @@
 ---
 name: video-report
-description: Video-Report · 把一段视频（B 站、YouTube、抖音、本地文件等）转成可速读的单页 HTML 报告，并落入 Obsidian「流媒体知识库」——分类目录放报告与笔记、总台加索引、书架页统一入口，报告与书架都带整理日期。报告按原片时长分级（S/M/L/XL），长片通常带章节轴、原片原话、深入层与速查表——用哪些板块、写多少由原片内容决定（原片是唯一事实来源，版式上限不是配额，不凑数）。当用户发来视频链接并说「做笔记 / 转报告 / 速读 / 入库 / 整理到知识库」，或要求复用这套版式、批量产出同样风格的视频笔记、重建书架时使用。
+description: Video-Report · 把一条视频（B 站、YouTube、抖音、本地文件等）转成可速读的单页 HTML 报告与笔记（可选落入 Obsidian 知识库，刷新书架/总台）。报告按原片时长分级（S/M/L/XL），篇幅跟着内容走，原片是唯一事实来源。当用户发来视频链接并说「做笔记 / 转报告 / 速读 / 视频总结 / 帮我看看这个视频 / 整理到知识库」，或说 video report / video summary / video notes / summarize this video / turn this video into notes，或要求复用这套版式、批量产出同样风格的视频笔记、重建书架时使用。通用技能：标准 SKILL.md + 纯 Python 脚本，任何会读 SKILL.md 的 Agent 都能用，不需要 Obsidian 或任何厂商服务。
 ---
 
 # Video-Report · 视频速读报告
@@ -9,6 +9,14 @@ description: Video-Report · 把一段视频（B 站、YouTube、抖音、本地
 
 风格只有一个来源：`assets/report-template.html`（纸色底 + 墨黑 3px 描边 + 零模糊硬阴影 + 红黄强调，右侧半隐藏时间轴、窄屏右边缘目录抽屉、内联 SVG 站点图标）。**风格不变，篇幅可变**——模板规定怎么排，不规定写多少。
 
+**这是通用技能，不绑任何一家工具。** 一份标准 `SKILL.md` + 纯 Python 脚本，不依赖厂商服务：Claude Code、Codex、Cursor、Gemini CLI、DeepSeek Harness、OpenCode 等任何会读 `SKILL.md` 的助手都按同一套流程跑。
+
+- 会自动挂载技能的工具：说 `/video-report <链接>` 或「用 video-report 整理这个视频：<链接>」。
+- 不会自动挂载的工具：把本文件交给它——「读 `<本文件的绝对路径>`，照里面的最短路径执行，只跑 `scripts/` 里的脚本」。
+- **没有 Obsidian 库也能用**：`--vault` 可以省，只出单页报告 + 笔记，落到当前目录。
+- 命令里的 `python`：Windows 可用 `python` 或 `py -3`，macOS/Linux 用 `python3`。
+- 飞书妙记（`doubao-video-extract`）和 `html` 里的 `shot.py` 只是豆包环境的**可选加速路**，没有时走 `transcribe.py` / 跳过截图，流程一样成立；不要为了缺一个可选工具去自己造管线。
+
 ## 两条最高原则（压过下面所有规则）
 
 1. **原片是唯一事实来源。** 报告里每一句都要能回指原片：判断能对回某句字幕，引文逐字，时间码真实，画面转写来自那一帧。回指不上的，要么删掉，要么写明「整理者补充」。
@@ -16,30 +24,62 @@ description: Video-Report · 把一段视频（B 站、YouTube、抖音、本地
 
 拿不准时按这个顺序取舍：**忠实 > 完整 > 好看**。
 
+## 最短路径（三条命令，别自由发挥）
+
+```bash
+# 1) 开一份证据文件
+python scripts/evidence.py init --out evidence.json --title "平台原题" --url "<链接>" --duration "12:34"
+
+# 2) 把你能拿到的内容填进 evidence.json（口播 / 画面 / 元数据），然后体检
+python scripts/evidence.py check evidence.json
+#   退出码 0 = 够用（L1 完整 / L2 只有口播 / L3 只有画面，都能写）
+#   退出码 1 = L4 什么都没有 —— 按下面「卡在 L4」三条出路自己选
+#   退出码 2 = 格式错了，按提示改
+
+# 3) 出稿 + 质检 + 覆盖 + 闸门 + 落库，一次跑完
+python scripts/evidence.py to-transcript evidence.json --out transcript.txt
+python scripts/run.py spec.json --out "<库>/<分类>/<标题>-速读报告.html" --md "<库>/<分类>/<标题>.md" --vault "<库根>" --transcript transcript.txt
+```
+
+**核心分工：skill 不取内容，你（agent）取。** skill 只负责「收证据 → 体检 → 出报告 → 质检 → 闸门」。
+
+你有音视频理解能力就自己看一遍视频，把口播和画面写进 `evidence.json`；没有就降级（L2 / L3），照实写。**细则见 `references/evidence.md`。**
+
+**硬门禁**：不许 `pip install`、不许下载模型、不许自己搭 ASR/OCR 流水线、**不许为了取内容去下整片视频**。这个 skill 零依赖——它不需要 yt-dlp、ffmpeg、PyAV 或任何模型。
+
+**唯一允许的「取内容」动作**：用你自己（agent）已经具备的能力看/听这个视频。除此之外，一律降级或问用户。
 ## 工具链
 
-九个脚本，只用标准库，不动用户环境（`frames.py` 的抽帧引擎例外：用 PyAV + Pillow，没装就自动改用 ffmpeg）：
+**核心（必用）**——只用标准库，零依赖，不需要 yt-dlp / ffmpeg / PyAV / 任何模型：
 
 | 命令 | 作用 |
 | --- | --- |
-| `python scripts/transcript.py get <编号> --vault <库根>` / `save <字幕.txt> --bvid <编号> --vault <库根>` | **字幕缓存**：存过一条，下次直接取存货，不再下载、转写、等妙记 |
-| `python scripts/transcript.py fetch <链接或BV号> --vault <库根>` | **平台字幕直取**（yt-dlp，秒级）：B 站 CC / YouTube 字幕直接写成 `<库根>/_字幕/<编号>.txt`。退出码 2/3（没字幕 / 没装 yt-dlp）就退回妙记；B 站要登录态加 `--cookies-from-browser edge` |
-| `python scripts/prepare.py <transcript.txt> -o outline.md [--title 原题 --desc 简介]` | 字幕 → 骨架：清洗口播、断句、判形态、提金句与数字清单；带上标题/简介还会列出「疑似听错词」 |
-| `python scripts/coverage.py <transcript.txt> <spec.json\|报告.html>` | 覆盖度：原片讲到而报告没提的专名 / 数字 / 高频词，低于阈值退出码 1；另列「断言回指」与「原话逐字」提示 |
-| `python scripts/frames.py <视频> --out 帧目录` | **按画面变化抽关键帧**：换页才收、几乎一样的去重，jpg 自带时间码（`00-01-30.jpg`）。默认 PyAV；没装 PyAV、或视频 ≥30 分钟且本机有 ffmpeg 时自动走 ffmpeg，`--engine ffmpeg` 可强制 |
-| `python scripts/visuals.py <帧目录> --transcript 字幕.txt --out 工作表.md` | 抽帧对齐：帧 + 最近一句口播 → 待填的图文表（没字幕时靠它立骨架） |
+| `python scripts/evidence.py init --out evidence.json --title "原题" --url "<链接>" --duration "12:34"` | **开一份证据文件**：三个字段留空等你填（meta / transcript / visuals） |
+| `python scripts/evidence.py check evidence.json` | **证据体检**：够不够写报告、缺哪样、该写哪种版（L1/L2/L3/L4）。退出码 0 够用 / 1 不足 / 2 格式错 |
+| `python scripts/evidence.py to-transcript evidence.json --out transcript.txt` | 证据 → `transcript.txt`（喂给 `prepare.py` 出骨架） |
+| `python scripts/evidence.py from-transcript transcript.txt --out evidence.json` | 老的字幕缓存 → `evidence.json`（升级用，meta 与 visuals 要补） |
+| `python scripts/prepare.py <transcript.txt> -o outline.md [--title 原题 --desc 简介]` | 字幕 → 骨架：清洗口播、断句、判形态、提金句与数字清单；带标题/简介还会列「疑似错词」 |
 | `python scripts/scaffold.py <spec.json> --out 报告.html --md 笔记.md` | 规格 → 成稿 HTML + 笔记（导航、抽屉、图标、简介位、页脚全自动） |
 | `python scripts/check.py 报告.html` | 按体量分级质检，退出码 0 才算可交付 |
-| `python scripts/run.py <spec.json> --out 报告.html --md 笔记.md --vault <库根> --transcript 字幕.txt` | **一条命令跑完**：出稿 → 质检 → 覆盖度 → 刷书架 / 索引 / 总台，只回几行结论 |
+| `python scripts/coverage.py <transcript.txt> <spec.json\|报告.html>` | **查「漏」**：原片讲到而报告没提的专名 / 数字 / 高频词，低于阈值退出码 1 |
+| `python scripts/gate.py <spec.json> --transcript 字幕.txt` | **查「编」**：报告写了、原片没有的专名 / 数字 / 断言。退出码 1 = 有硬性问题。**和 coverage 一起跑，两个都要过** |
+| `python scripts/run.py <spec.json> --out 报告.html --md 笔记.md --vault <库根> --transcript 字幕.txt` | **一条命令跑完**：出稿 → 质检 → 覆盖（查漏）→ 闸门（查编）→ 刷书架 / 索引 / 总台 |
 | `python scripts/library.py "<知识库根目录>"` | 全库 → `00-书架.html` + `_索引.json` + 重写总台的四个标记块 |
 | `python scripts/library.py "<库根>" --find DNS` | 库里查书：标题 / 关键词 / 标签 / 章节名 / 一句话 / 简介 / 作者七处匹配，按命中数排序 |
 
-`run.py` 的开关：`--transcript 字幕.txt`（别名 `--coverage`，顺带跑覆盖度，只回一行；`--min 0.75` 调专名下限）、`--strict`（有 `⚠` 也退出码 1）、`--time`（打印各阶段耗时）、`--find 词`（不落库，只查书）、`--quiet`、`--no-check`、`--today YYYY-MM-DD`。
+**兼容保留（旧环境可能还用，新流程不依赖）**——这些要 yt-dlp / ffmpeg / PyAV / whisper 模型，换台机器就得重装一遍：
 
-顺序：`transcript.py get`（有缓存直接用）→ `transcript.py fetch`（直取平台字幕，秒级；失败再走妙记并 `save`）→ `prepare` → 写 spec → `run.py --transcript 字幕.txt`（一次出稿、质检、覆盖度、落库）。画面里有图文要重画，先插一步 `frames.py` + `visuals.py`。
+| 命令 | 什么时候才用 |
+| --- | --- |
+| `python scripts/start.py "<链接>" --vault <库根>` | 旧的一条龙（体检 → 缓存 → 直取字幕 → 下音频 → 转写 → 骨架）。**本机什么都没配时它会停在退出码 2/3** |
+| `python scripts/doctor.py` | 旧环境体检（yt-dlp / ffmpeg / PyAV / 本机 ASR / 云 key） |
+| `python scripts/transcript.py get/save/fetch/audio` | 字幕缓存与平台直取（`fetch` 要 yt-dlp；`audio` 会**真的下载音频**） |
+| `python scripts/transcribe.py` | 本机 ASR（要已缓存模型或云 key，否则退出码 3） |
+| `python scripts/frames.py` / `visuals.py` | 抽帧与对齐（要 PyAV 或 ffmpeg，**只吃本地视频文件**，不接受链接） |
 
-**别把简单的事拆成六次调用**：一次 `run.py --transcript` 顶替 scaffold + check + coverage + library 四个来回，模型只读几行结论，省下的就是等待时间。质检出 `✗` 才回去改 spec 重跑；`⚠` 是提示，不影响交付。
+**推荐顺序**：`evidence.py init` → 填内容 → `evidence.py check` → `to-transcript` → `prepare` → 写 spec → `run.py --transcript`（一次出稿、质检、查漏、查编、落库）。
 
+**别把简单的事拆成六次调用**：一次 `run.py --transcript` 顶替 scaffold + check + coverage + gate + library 五个来回，你只读几行结论。
 ## 知识库体系：一个视频在库里的一生
 
 这套技能不是「一个视频出一页报告」，而是**一个视频进库、能被找回**的闭环。两层，各管一件事：
@@ -60,55 +100,57 @@ description: Video-Report · 把一段视频（B 站、YouTube、抖音、本地
 
 **为什么笔记也要进书架**：报告解决「这次看懂」，书架解决「以后找得到」。两样缺一个，库就退化成收藏夹。整理日期留在报告元信息条、笔记 frontmatter 和书架卡片上，方便按时间回溯。细则见 `references/knowledge-system.md`；目录与字段约定见 `references/vault-integration.md`。
 
-## 第 1 步：取字幕
+## 第 1 步：拿证据（你干，不是 skill 干）
 
-**先看库里有没有存过这条视频的字幕**——同一个视频重做、改标题、只重排版时，不用再下载、转写、等几分钟：
+**这一步不用跑任何脚本去下载或转写。** 你手上的 agent 有什么能力，就用什么能力；能力不够就降级，别硬凑。
 
-```bash
-python scripts/transcript.py get <编号> --vault "<库根>"     # 命中：打印字幕路径，退出码 0；没有：退出码 1
-```
+### 1.1 先看库里有没有存货
 
-- 命中 → 直接拿这份字幕进第 2 步，**不要**再去调转写。
-- 没命中 → **先试平台字幕直取**（yt-dlp，秒级，不走下载转写）：
+同一个视频重做、改标题、只重排版时，不用再取一遍：
 
 ```bash
-python scripts/transcript.py fetch "<视频链接或BV号>" --vault "<库根>"            # 退出码 0 = 已写进 _字幕/<编号>.txt
-python scripts/transcript.py fetch "<链接>" --vault "<库根>" --cookies-from-browser edge   # B 站字幕要登录态时加
+python scripts/transcript.py get <编号> --vault "<库根>"     # 命中：打印路径，退出码 0；没有：退出码 1
 ```
 
-  退出码 2（平台没给字幕）或 3（本机没装 yt-dlp）→ 才走下面的妙记；拿到 `transcript.txt` 后存一份，下次就不用等：
+命中 → 用 `evidence.py from-transcript` 升级成 evidence.json，再补 `meta` 与 `visuals`。
 
-```bash
-python scripts/transcript.py save "<transcript.txt>" --bvid <编号> --vault "<库根>"
-```
+### 1.2 按你的能力选一条路
 
-字幕存在 `<库根>/_字幕/<编号>.txt`；`<编号>` 就是 `meta.编号`（B 站 `BV…`、YouTube 视频 id、抖音数字 id）。
+| 你有什么 | 怎么拿 | 拿到的证据等级 |
+| --- | --- | --- |
+| **能直接看/听视频**（多模态模型） | 自己看一遍，把口播 + 画面写进 evidence.json | L1（口播 + 画面） |
+| **只有 ASR / 语音转文字** | 转出来填 `transcript.segments`，`source` 写 `asr` | L2（只有口播） |
+| **只有画面理解 / OCR** | 填 `visuals`，`transcript` 留空 | L3（只有画面） |
+| **平台给字幕轨** | 直接取字幕原文，`source` 写 `subtitle` | L2 或 L1 |
+| **只有网页元数据** | 只填 `meta` | L4 → 见 1.3 |
+| **什么都没有** | 如实说，见 1.3 | L4 |
 
-妙记那条路：在 `doubao-video-extract` Skill 根目录执行：
+**填完之后一定要标 `transcript.source`**——它决定后面闸门允不允许你把它当原话引用：
 
-```bash
-python scripts/minutes/social_video_to_minutes.py "<url>" --run-lark
-```
+| source | 含义 | 能不能当原话 |
+| --- | --- | --- |
+| `subtitle` | 平台字幕轨原文 | ✅ 可以 |
+| `asr` | 语音转写 | ⚠️ 引用前要回画面核专名 |
+| `on_screen` | 画面上的字 | ❌ 不是口播原话 |
+| `user` | 用户给的文字稿 | ⚠️ 可信但未必逐字 |
+| `inferred` | 你猜的 | ❌ 绝对不能 |
 
-- 认 `artifact-<文件名>-<minute_token>/transcript.txt`。helper 返回的 `transcript_file` 可能指向上一次的旧产物，用 `minute_token` 对一遍。
-- 转写那一段（下载 → 上传 → 等妙记）是整条流程里唯一以分钟计的等待；缓存就是为了第二次不再等它。
-- 字幕是口播转写，专有名词常错（TOML 会被写成 "Tomail"）。**以画面与常识为准**：`prepare.py` 的「疑似错词」表（见第 2 步）会拿标题/简介里的专名去对字幕里的近似词，那张表就是要你去核的名单。
-- **时间码一定要留，而且要能点**：章节轴、原话、图文、编号步骤、坑的每一处时间码都会自动接成原片深链（B 站 `?t=秒`、YouTube `&t=秒`、其它 `#t=秒`），点一下就跳回那一段。报告里不该出现「死的时间码」——读者看到 04:27 却跳不过去，等于让他自己去拖进度条。步骤和坑带 `t` 时，整张卡就是一个链接（不是卡片旁边挂个小按钮）。
+### 1.3 卡在 L4（什么都没拿到）怎么办
 
-**没有字幕时不硬撑，按四级阶梯取文本**（细则见 `references/visual-source.md`）：平台字幕 → 本机 ASR → 画面文字（用 `frames.py` 抽关键帧后转写）→ 用户给的文稿。证据等级：字幕原文 > 画面上的字 > ASR > 推断；指不回上一级的句子删掉。纯录屏、代码演示这类「只有画面」的片子，画面文字就是主文本，不要再假装有原话。有人声没字幕的，先 ASR 拿文本，`frames.py` 的帧只当画面证据。
+按代价从低到高，**你自己选一条**，不要停下来干等：
 
-要画面证据时先抽关键帧，再对齐口播：
+1. **你自己看一遍视频** —— 你有视频理解能力的话，这是最优解
+2. **让用户给字幕文件 / 文字稿** —— 填进 `transcript.segments`，`source` 写 `user`
+3. **只写「标题 + 简介」摘要** —— 报告里必须明确标注「缩水版：只有元数据」
 
-```bash
-python scripts/frames.py 视频.mp4 --out 帧目录                       # 按画面变化抽：换页才收 + 去重 + 时间码命名
-python scripts/visuals.py 帧目录 --transcript 字幕.txt --out 图文工作表.md
-```
+**绝对不要**：编造口播、编造时间码、编造画面。宁可交 L4 缩水版，也不要交一份看起来完整但内容是编的报告。
 
-- `frames.py` 默认 1 秒采样一次、帧差 ≥0.10 算换页、离上一张已收 ≥20 秒保底留一张、上限 60 张（`--step/--scene/--min-gap/--max-gap/--max` 可调）。每张 jpg 自带时间码，`manifest.json` 记着每张的分数与原因。
-- 引擎：**PyAV 主路**（装了 `av` + `pillow` 就用）；没装 PyAV、或视频 ≥30 分钟且本机有 ffmpeg、或 `--engine ffmpeg` 时走 ffmpeg（`scene` 阈值默认 0.30）；两个都没有就把平台关键帧 / 系统截图 / 用户给的帧放进目录，`visuals.py` 只负责对齐。
-- `visuals.py` 按时间码把每帧接到最近一句口播，出表 + `figures` JSON 骨架；帧名没有时间码的会打 ⚠，必须人工核对。
+### 1.4 老环境还在用旧脚本？
 
+`start.py` / `transcribe.py` / `frames.py` / `visuals.py` 仍留在 `scripts/` 里（跨 harness 兼容），但**新流程不再依赖它们**。它们要 yt-dlp / ffmpeg / PyAV / whisper 模型，换台机器就得重装一遍——能用 `evidence.py` 就别用它们。
 ## 第 2 步：定形态与体量
+
+`start.py` 已经替你跑过 `prepare.py` 并给出 `outline.md`；手工走时再自己跑：
 
 ```bash
 python scripts/prepare.py transcript.txt -o outline.md --title "平台原题" --desc "视频简介"
@@ -198,8 +240,11 @@ python scripts/run.py spec.json --out "<库>/<分类>/<标题>-速读报告.html
 ```bash
 python scripts/check.py 报告.html                    # 只改了模板或手改了 HTML 才单独跑，✗ 必修
 python scripts/coverage.py 字幕.txt spec.json        # 没带 --transcript 时补跑：专名 <75% 或数字 <60% 退出码 1
+python scripts/gate.py spec.json --transcript 字幕.txt   # 查「编」：报告有而原片没有的专名 / 数字 / 断言，退出码 1 = 必须改
 python <html skill>/scripts/shot.py 报告.html        # L/XL、改了模板、或质检报溢出/导航问题时才截图（期望 STATUS: OK / consoleErrors: 0）
 ```
+
+`shot.py` 是 html 技能里的可选工具；当前工具没有它（其它 harness）就**跳过截图**——`check.py` 已经覆盖结构、配色与溢出规则，截图只是锦上添花。
 
 - `coverage.py` 还会列两张单子：**断言回指**（哪几句判断在字幕里找不到落点——找不到就删，或标「整理者补充」）和**原话核对**（`quotes` 与字幕的距离：逐字 / 近似 ≤2 字算对上，标了 `fixed` 的也算；>2 字才列「对不上」）。这两项只是提示，不改退出码。
 - **S / M 级（多数视频）默认不截图**：质检全绿、结构没动就直接交付，省掉最慢的浏览器往返；要复核只截桌面 + 390px 各一张，别逐屏看。
@@ -225,6 +270,7 @@ python <html skill>/scripts/shot.py 报告.html        # L/XL、改了模板、�
 | 读规则 | 每次开工把 6 份 references 全读一遍 | 只在撞到问题时读对应那一份 |
 | 写 spec | 边写边想结构，改三遍 | 先定体量与章节，一次写完再跑 |
 | 出稿质检 | scaffold、check、coverage、library 分四次调用 | 一次 `run.py --transcript` |
+| 防跑题 | 写完才想起核对，回头大改 | `run.py --transcript` 里闸门与覆盖度一起跑，`✗` 立刻改 spec |
 | 视觉复核 | 每篇都截图逐屏看 | S/M 默认不截；L/XL、改模板、或质检报溢出时跑一次 `shot.py` |
 | 落库 | 手改总台表格 | 不需要了 |
 
@@ -233,6 +279,9 @@ S 级短片（≤4 分钟）的合理预期是**两三分钟**：读骨架 → �
 ## 反模式
 
 - **照抄字幕语序**：口播是线性铺陈，报告要结论先行。
+- **为了凑证据去装东西**：不许 `pip install`、不许下模型、不许为了取内容下整片视频。取不到就降级（L2 / L3）或问用户，别把 skill 变成一台需要预装环境的机器。
+- **降级了不标注**：只有口播（L2）就别写 `figures`；只有画面（L3）就别写 `quotes`。少一类证据就少写一类板块，不许用想象补齐。
+- **写完不跑闸门**：只跑 `coverage.py` 不够——它只查「漏」，查不出「编」。交付前必须跑 `gate.py`，它点名的每一条（原片没有的专名 / 数字 / 断言）都要删掉或标「整理者补充」。
 - **给原片加戏**：为了凑够「几章、几条、多少字」硬编原片没说的判断——报告比原片厚，不等于比原片多。
 - **把长片压成短片**：9 分钟的视频只剩结论、没有原片怎么论证的——等于替用户做了「这些不重要」的判断，他不知道你砍了什么。
 - **编原话、编时间码**：原话必须逐字来自字幕，时间码必须对得上；宁可少引一条。
@@ -249,8 +298,9 @@ S 级短片（≤4 分钟）的合理预期是**两三分钟**：读骨架 → �
 
 | 文件 | 内容 |
 | --- | --- |
+| `references/evidence.md` | **取证据的完整指南**：evidence.json 格式、五种 source 等级、L1–L4 降级、卡在 L4 的三条出路、各 agent 的典型路径 |
 | `references/scale.md` | 体量分级、长片厚度来源、覆盖度标准 |
-| `references/visual-source.md` | 没字幕怎么取文本、抽帧节奏、图文解读四步、各类图的读法与画面重绘 `sketch` 四图型 |
+| `references/visual-source.md` | 图文解读四步、各类图的读法与画面重绘 `sketch` 四图型（**抽帧那一套是旧路，新流程用 agent 自己的能力取画面**） |
 | `references/spec.md` | spec.json 全字段 |
 | `references/design-system.md` | token、组件、导航、响应式 |
 | `references/vault-integration.md` | 目录、命名、分类、总台、书架 |

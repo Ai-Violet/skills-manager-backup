@@ -11,6 +11,8 @@ This is a skill for AI assistants. Once installed, send the assistant a video li
 
 It fits tutorials, explainers and educational videos — anything with substance. Music-only or pure-entertainment videos with no narration and no on-screen information are beyond its help.
 
+**Not tied to one assistant.** It is a standard `SKILL.md` plus plain Python scripts, so Claude Code, Codex, Cursor, Gemini CLI, DeepSeek Harness and any other skill-capable assistant run the same flow. Nothing requires a vendor service, and when there are no subtitles it stops and asks you for a transcript instead of quietly downloading gigabytes (the one exception: with a local engine or a cloud key already set up, it downloads only the smallest audio track — typically around 15 MB for 30 minutes — to transcribe). **No Obsidian required either**: drop `--vault` and the one-page report and note land in whatever folder you name.
+
 ---
 
 ## Install
@@ -111,8 +113,8 @@ What a long video adds is "how it moved from the problem to the conclusion" — 
 Not every video has subtitles. It switches approach by situation:
 
 - **Subtitles exist**: fetched straight from the platform in seconds; if unavailable, transcribed instead.
-- **Speech only, no subtitles**: transcribe first, then organise. But the transcription is never quoted as "the author's words" — a word the machine misheard doesn't count as something the author said.
-- **Pictures only** (screen recordings, code demos, silent cuts): read the text on screen. Whatever the screen says becomes the body text. It does not flip through every frame — it grabs one only when the screen changes to a new page, drops near-duplicates, then lines each up with what was being said.
+- **Speech only, no subtitles**: transcribe first, then organise. It downloads only the smallest audio track (around 15 MB for 30 minutes, never the full video) and transcribes it if a local engine or a cloud transcription key is already set up. Without either, it stops and asks you for a transcript — it never installs anything or downloads models. The transcription is never quoted as "the author's words" — a word the machine misheard doesn't count as something the author said.
+- **Pictures only** (screen recordings, code demos, silent cuts): read the text on screen. Whatever the screen says becomes the body text. It does not flip through every frame — it grabs one only when the screen changes to a new page, drops near-duplicates, then lines each up with what was being said. When there are many frames, they are tiled into a nine-grid overview sheet first, and single frames are opened only where detail is needed.
 
 Slides, architecture diagrams and code screenshots the author put on screen are not skipped either. Each figure is first "copied down" — which blocks it contains, what words are written on it — then explained in one line: "what this figure shows". A figure copied without an explanation never enters the report.
 
@@ -175,7 +177,7 @@ The lookup request needs no page opened first: it searches titles, tags, keyword
 
 - `SKILL.md`: the full workflow and rules the AI assistant follows
 - `references/`: the details — how thick a report should be, how to read each kind of frame, how the note library is organised
-- `scripts/`: a few small tools — tidying transcripts (including fetching platform subtitles), grabbing keyframes when the screen changes, checking what a report missed, drawing frame redraws, refreshing the shelf; one command runs the whole chain. Only keyframe grabbing needs PyAV (falls back to ffmpeg if absent); everything else is Python standard library, nothing to install
+- `scripts/`: a few small tools — one command from a link to subtitles and an outline (no full-video download, nothing installed), checking what this machine is missing, tidying transcripts, grabbing keyframes when the screen changes, checking what a report missed, drawing frame redraws, refreshing the shelf; one command runs the whole chain. Only keyframe grabbing needs PyAV (falls back to ffmpeg if absent); everything else is Python standard library, nothing to install
 - `assets/`: the single layout template and examples, so every report looks the same
 
 </details>

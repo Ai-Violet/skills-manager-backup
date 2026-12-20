@@ -8,7 +8,7 @@
   "source": {
     "type": "git",
     "ref": "https://github.com/mattpocock/skills",
-    "subpath": "skills\\engineering\\setup-matt-pocock-skills",
+    "subpath": "skills/engineering/setup-matt-pocock-skills",
     "branch": null
   }
 }

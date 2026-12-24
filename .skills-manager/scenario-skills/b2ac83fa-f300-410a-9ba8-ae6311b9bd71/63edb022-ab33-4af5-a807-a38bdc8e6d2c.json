@@ -13,6 +13,7 @@
     "grok": true,
     "kimi": true,
     "opencode": true,
-    "trae_cn": true
+    "trae_cn": true,
+    "workbuddy": true
   }
 }

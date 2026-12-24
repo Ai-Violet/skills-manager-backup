@@ -12,6 +12,8 @@
     "gemini_cli": false,
     "grok": true,
     "kimi": true,
-    "opencode": true
+    "opencode": true,
+    "trae_cn": true,
+    "workbuddy": true
   }
 }

@@ -8,6 +8,8 @@
     "codex": true,
     "cursor": true,
     "deepseek_harness": true,
-    "grok": true
+    "grok": true,
+    "trae_cn": true,
+    "workbuddy": true
   }
 }

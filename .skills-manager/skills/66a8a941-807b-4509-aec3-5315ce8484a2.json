@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/beautify-github-readme",
     "subpath": "skills/beautify-github-readme",
-    "branch": null
+    "branch": null,
+    "revision": "dbd18b6070ccbed50cd4d9d31fc051f6b4641a65"
   }
 }

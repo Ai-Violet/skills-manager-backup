@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/oil-cover",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "8fdff94fba434d114502c4ee9fd02c5c07f279ab"
   }
 }

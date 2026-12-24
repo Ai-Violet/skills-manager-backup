@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/citycraft",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "35e9b83a35156bc5e41661f4e306e6bb88a0d688"
   }
 }

@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/oil-motion",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "e89f2344c6f532d3da2c71e66ddf84c801cc1662"
   }
 }

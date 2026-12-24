@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/mattpocock/skills",
     "subpath": "skills\\productivity\\wait-what",
-    "branch": null
+    "branch": null,
+    "revision": "688f28b1fffc493a91d0d92f4a41ec1a8a853194"
   }
 }

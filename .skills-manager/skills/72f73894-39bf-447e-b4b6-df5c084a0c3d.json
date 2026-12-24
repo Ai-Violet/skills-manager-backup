@@ -9,6 +9,7 @@
     "type": "skillssh",
     "ref": "vercel-labs/agent-browser/agent-browser",
     "subpath": "skills/agent-browser",
-    "branch": null
+    "branch": null,
+    "revision": "4afc37cda839e2b6c6811c8967cfea98e8193492"
   }
 }

@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/oil-visual",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "2ddf6aa5b902b65a46ae9f9c5173c23b7a6461b6"
   }
 }

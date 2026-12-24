@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/draw-ui",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "0bfd1fd195e7ee1ed5f46eeee642c58fd5e634e5"
   }
 }

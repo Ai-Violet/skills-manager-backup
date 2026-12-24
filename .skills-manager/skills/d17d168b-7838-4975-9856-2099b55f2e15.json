@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/oil-frontend",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "5dfe51eacc47b1f890e2b2c81f4d3c258c431d61"
   }
 }

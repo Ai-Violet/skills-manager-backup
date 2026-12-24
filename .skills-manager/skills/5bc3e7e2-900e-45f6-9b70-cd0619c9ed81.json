@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "https://github.com/oil-oil/oil-ui",
     "subpath": null,
-    "branch": null
+    "branch": null,
+    "revision": "456e6cf29db8a19c5d709aaedd8f11e5b03448c0"
   }
 }

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "skill_id": "a7a5a6a7-1e6b-41af-bc5e-bcb5b036fb6a",
+  "path": "reframe",
+  "path_key": "reframe",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/cursor/plugins/tree/main/pstack/skills/reframe",
+    "subpath": "pstack/skills/reframe",
+    "branch": "main",
+    "revision": "af458a9b16b38f5777f6961c27cd628910380dfa"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "skill_id": "3d9de6bc-baff-48e6-a750-7e8d43d993a6",
+  "path": "sharpen",
+  "path_key": "sharpen",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/cursor/plugins/tree/main/pstack/skills/sharpen",
+    "subpath": "pstack/skills/sharpen",
+    "branch": "main",
+    "revision": "af458a9b16b38f5777f6961c27cd628910380dfa"
+  }
+}

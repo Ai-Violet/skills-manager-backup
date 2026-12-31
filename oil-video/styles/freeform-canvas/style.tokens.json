@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "id": "freeform-canvas",
+  "name": "freeform-canvas",
+  "title": "无边白板",
+  "version": "7.4.0",
+  "kind": "style-spec",
+  "status": "verified",
+  "isDefault": true,
+  "category": "universal-default",
+  "gallery": {
+    "group": "白板与手绘",
+    "name": "无边白板",
+    "nameEn": "Infinite Whiteboard",
+    "phrase": "一块画布，边讲边往上添",
+    "aliases": [
+      "无限画布"
+    ]
+  },
+  "preview": "preview.jpg",
+  "tags": [
+    "默认首选",
+    "无边白板",
+    "现代清爽",
+    "中英文",
+    "全题材通用"
+  ],
+  "source": {
+    "kind": "authored",
+    "author": "Oil Video Studio"
+  },
+  "scope": [
+    "authoredGraphics",
+    "editorialCamera",
+    "addedAudio"
+  ],
+  "summary": "一块没有边的画布，盯住一件马上要变的东西：手一动，和它有关的数字、线、字当场跟着变，讲到什么再添什么。",
+  "palette": {
+    "canvas": {
+      "value": "#FFFFFF",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "surface": {
+      "value": "#FFFFFF",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "ink": {
+      "value": "#0F1215",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "accent": {
+      "value": "#0A66FF",
+      "strength": "suggested",
+      "when": "always"
+    }
+  },
+  "typography": {
+    "display": {
+      "value": "one serif line per screen: Board Italic + Board Serif (bundled); everything else SF Pro Display / PingFang SC, semibold",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "titleWeight": {
+      "value": 600,
+      "strength": "suggested",
+      "when": "always"
+    },
+    "mono": {
+      "value": "Board Mono (bundled)",
+      "strength": "confirmed",
+      "when": "metrics"
+    }
+  },
+  "surface": {
+    "canvasTexture": {
+      "value": "dot-grid-40px-pale-world-bound",
+      "strength": "suggested",
+      "when": "always"
+    },
+    "cardRadiusPx": {
+      "value": 18,
+      "strength": "suggested",
+      "when": "card"
+    },
+    "innerRadiusPx": {
+      "value": 12,
+      "strength": "suggested",
+      "when": "card"
+    },
+    "stickyRadiusPx": {
+      "value": 18,
+      "strength": "suggested",
+      "when": "annotation"
+    },
+    "border": {
+      "value": "2px #D0D8E0",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "shadowAmbient": {
+      "value": "thick items only: short and faint at rest, large and soft when lifted",
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "spatial": {
+    "stagingModel": {
+      "value": "one-infinite-board",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "projection": {
+      "value": "top-down-flat, one brief tilt with real depth and depth of field",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "overviewZoomRange": {
+      "value": [
+        0.36,
+        0.6
+      ],
+      "strength": "suggested",
+      "when": "overview"
+    }
+  },
+  "cursor": {
+    "style": {
+      "value": "flat-arrow-with-square-name-plate",
+      "strength": "confirmed",
+      "when": "interaction"
+    },
+    "fill": {
+      "value": "#15181C",
+      "strength": "confirmed",
+      "when": "interaction"
+    },
+    "stroke": {
+      "value": "#FFFFFF",
+      "strength": "confirmed",
+      "when": "interaction"
+    },
+    "strokeWidthPx": {
+      "value": 3,
+      "strength": "confirmed",
+      "when": "interaction"
+    },
+    "dragToPan": {
+      "value": "fist-glued-to-paper-then-coast",
+      "strength": "confirmed",
+      "when": "camera-pan"
+    }
+  },
+  "motion": {
+    "primaryTransition": {
+      "value": "curve",
+      "strength": "confirmed",
+      "when": "camera-pan"
+    },
+    "chapterTransitions": {
+      "value": [
+        "handDrag",
+        "follow"
+      ],
+      "strength": "suggested",
+      "when": "chapter-change"
+    },
+    "forbiddenTransitions": {
+      "value": [
+        "slidePush",
+        "nakedHardCut",
+        "irisReveal"
+      ],
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "zoomInterpolation": {
+      "value": "glide-around-fixed-point",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "zoomDipOnDrag": {
+      "value": 0,
+      "strength": "confirmed",
+      "when": "camera-pan"
+    },
+    "velocityContinuity": {
+      "value": "c1-exact-zero-bounce",
+      "strength": "confirmed",
+      "when": "camera-pan"
+    },
+    "handoffs": {
+      "value": {
+        "ground": "canvas",
+        "flat": true,
+        "fit": {
+          "pullback": "direct",
+          "flyby": "direct",
+          "dial": "avoid",
+          "sling": "direct",
+          "slice": "adapted",
+          "slam": "adapted",
+          "yank": "adapted",
+          "implode": "direct"
+        }
+      },
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "audio": {
+    "defaultMode": {
+      "value": "foley-only",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "allowNoMusic": {
+      "value": true,
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "surfaceClass": {
+      "value": "soft-ui",
+      "strength": "confirmed",
+      "when": "foley"
+    },
+    "duckDb": {
+      "value": -9,
+      "strength": "confirmed",
+      "when": "voiceover"
+    },
+    "groupTone": {
+      "value": "mallet",
+      "strength": "suggested",
+      "when": "always"
+    },
+    "marks": {
+      "value": {
+        "tap": {
+          "type": "pointer-click"
+        },
+        "hit": {
+          "sample": "card-land"
+        }
+      },
+      "strength": "suggested",
+      "when": "always"
+    },
+    "foleyPalette": {
+      "value": [
+        "card-lift",
+        "pointer-click",
+        "card-land",
+        "silk-pan",
+        "silk-swipe",
+        "bubble-pop"
+      ],
+      "strength": "confirmed",
+      "when": "foley"
+    },
+    "soundBridgeLeadSec": {
+      "value": 0,
+      "strength": "suggested",
+      "when": "camera-pan"
+    }
+  },
+  "components": [
+    "题目里那件会变的东西：一段时间、一格额度、真界面，直接画出来，要紧的一两样用 S.depth 给它厚度",
+    "贴上来的材料：撕下来的纸条、录音条、胶片、翘角便签，题目用得上才用",
+    "连线、数字、曲线，和这些东西摆在一起，规规整整",
+    "一件东西一变，相关的数字、线、字同时跟着变",
+    "一只手，同名只有一只，拖走、甩开、点一下，或者跟着看、让开",
+    "没有边的画布，凑近看清要紧的一下，退远看见一大片，换话题才拖到旁边",
+    "手感曲线：慢起快走、贴上、冲过头一点、滑停、被碰"
+  ],
+  "antiPatterns": [
+    "只剩框和字，没有一样东西在变，从头到尾一个距离",
+    "搬进房间和桌面，或者样样东西都有厚度",
+    "画卡通和插画",
+    "什么都装进一样的圆角框",
+    "胶带、邮票这类没有用处的装饰",
+    "平的卡片和便签加假影子",
+    "每一幕都是左中右三列连线",
+    "同一个人出现两个光标",
+    "东西没来由地自己变，或者自动发生的事演成手在拖"
+  ],
+  "unknowns": [],
+  "ideation": {
+    "intent": "一块没有边的白画布。让观众盯住一件马上要变的东西，看它怎么变，变完留下什么。讲到什么再添什么，添上的留着。",
+    "audience": "先问第一眼观众会等哪件事发生，再问哪一下改变了局面，变完留下什么。然后问每一刻离得多近，是谁动的手。",
+    "avoid": "避免先摆标题再摆东西，避免从头到尾一个距离、几样东西一样大，避免要想一下才懂的比喻，避免只剩框和字像报表，避免什么都装进圆角框，避免只为好看的插画，避免给平的卡片加假影子，避免全片都做成立体，避免动作和要讲的事没关系。"
+  }
+}

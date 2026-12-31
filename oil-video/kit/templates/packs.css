@@ -1,0 +1,49 @@
+.packs #heading{flex:1 1 245px}
+.packs #controls{gap:4px;max-width:100%;flex-wrap:wrap}
+.packs #controls button{font-size:14px}
+.packs .card{padding:var(--gap);gap:15px;background:var(--oil-paper)}
+.pack-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;background:var(--stage)}
+.pack-preview::after{content:"";position:absolute;inset:0;border:1px solid #15293f0d;pointer-events:none;transition:border-color var(--oil-fast) var(--oil-ease)}
+.pack-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.pack-preview strong{padding:8px 14px;font-size:20px;font-weight:600;background:var(--oil-paper)}
+.packs .details,.packs .actions{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:0;margin:0}
+.packs .details{gap:10px;flex:none}
+.card-copy{min-width:0}
+.packs .name{justify-content:flex-start;gap:10px;flex-wrap:nowrap}
+.packs h2{font-size:17px;line-height:1.45;letter-spacing:-.01em}
+.packs .name small{color:var(--oil-focus);font:500 12px var(--oil-type);white-space:nowrap}
+.packs .concept{font-size:13px;margin-top:4px}
+.packs .actions{gap:6px;flex:none;flex-wrap:nowrap}
+.packs .actions button{font-size:13px;padding-inline:14px}
+.packs .actions .compare{order:-1;border-color:transparent;color:var(--oil-gray);padding-inline:6px}
+.packs .actions .compare:hover{color:var(--oil-focus)}
+@media(hover:hover){
+  .packs .card:not(:hover,:focus-within) .compare{opacity:0}
+  .packs .card:is(:hover,:focus-within) .pack-preview::after{border-color:var(--oil-accent)}
+  .packs .card:is(:hover,:focus-within) .actions button:first-child{background:var(--oil-ink);color:white;border-color:var(--oil-ink)}
+}
+.packs footer{justify-content:space-between}.packs footer>span,.packs footer>i{display:none}
+.commands{font:13px/1.5 var(--oil-type)}
+.commands summary{margin-left:auto}
+.commands[open]{width:100%}
+.commands div{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:10px 0;border-top:var(--rule);margin-top:8px}
+.commands code{font:12px/1.5 var(--oil-mono);color:var(--oil-gray);flex:1 1 320px}
+.packs main.rails.single{max-width:660px;grid-template-columns:1fr;margin-inline:auto}
+@media(max-width:940px){
+  .packs #controls{gap:5px 2px}
+  .packs #controls button{font-size:13px;padding:0 9px}
+}
+@media(max-width:690px){
+  .packs .card{padding:15px;gap:12px}
+  .packs #controls button{font-size:clamp(12px,3.33vw,13px);padding:0 5px;height:35px}
+  .packs .actions button{padding-inline:10px;height:38px}
+  .packs .name{gap:6px}.packs h2{font-size:16px}
+  .commands div{gap:8px}
+}
+@media(max-width:355px){
+  .packs #controls{flex-wrap:nowrap;overflow:auto;scrollbar-width:none;padding:3px;gap:0}
+  .packs #controls button{padding-inline:4px}
+}
+@media(max-width:375px){
+  .packs .details{flex-wrap:wrap}.packs .actions{margin-left:auto}
+}

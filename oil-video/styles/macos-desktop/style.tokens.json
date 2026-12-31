@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "id": "macos-desktop",
+  "name": "macos-desktop",
+  "title": "macOS 风格",
+  "version": "1.6.0",
+  "kind": "style-spec",
+  "status": "verified",
+  "category": "os-desktop",
+  "gallery": {
+    "group": "桌面与系统",
+    "name": "macOS 风格",
+    "nameEn": "macOS Style",
+    "phrase": "坐在自己电脑前，看一件事被办成",
+    "aliases": [
+      "玻璃桌面",
+      "Glass Desktop",
+      "macOS 桌面",
+      "Mac 桌面",
+      "苹果桌面",
+      "macOS"
+    ]
+  },
+  "preview": "preview.jpg",
+  "tags": [
+    "玻璃桌面",
+    "桌面系统",
+    "窗口交互",
+    "主题壁纸",
+    "全题材通用"
+  ],
+  "source": {
+    "kind": "authored",
+    "author": "Oil Video Studio"
+  },
+  "scope": [
+    "authoredGraphics",
+    "editorialCamera",
+    "addedAudio"
+  ],
+  "summary": "坐在自己电脑前，看一件事被办成。窗里是正在用的真东西，动一处，别处跟着变；毛玻璃染上它挡住的颜色。每件事换一种摆法，有时一扇窗也没有。",
+  "palette": {
+    "canvas": {
+      "value": "#E6ECF5",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "surface": {
+      "value": "#FFFFFF",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "ink": {
+      "value": "#0F172A",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "inkMuted": {
+      "value": "#64748B",
+      "strength": "suggested",
+      "when": "always"
+    },
+    "accent": {
+      "value": "#007AFF",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "trafficLights": {
+      "value": [
+        "#ED6A5F",
+        "#F6BE50",
+        "#61C555"
+      ],
+      "strength": "suggested",
+      "when": "always"
+    }
+  },
+  "typography": {
+    "display": {
+      "value": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang SC\", sans-serif",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "mono": {
+      "value": "ui-monospace, \"SF Mono\", Menlo, monospace",
+      "strength": "confirmed",
+      "when": "metrics"
+    },
+    "titleWeight": {
+      "value": 700,
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "cursor": {
+    "variant": {
+      "value": "macos",
+      "strength": "confirmed",
+      "when": "interaction"
+    }
+  },
+  "motion": {
+    "primaryTransition": {
+      "value": "windowOverview",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "forbiddenTransitions": {
+      "value": [
+        "slidePush",
+        "nakedHardCut",
+        "irisReveal"
+      ],
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "handoffs": {
+      "value": {
+        "ground": "desk",
+        "fit": {
+          "pullback": "direct",
+          "flyby": "avoid",
+          "dial": "avoid",
+          "sling": "avoid",
+          "slice": "avoid",
+          "slam": "avoid",
+          "yank": "avoid",
+          "implode": "avoid"
+        }
+      },
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "audio": {
+    "defaultMode": {
+      "value": "foley-only",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "allowNoMusic": {
+      "value": true,
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "foleyPalette": {
+      "value": [
+        "ctrl-key",
+        "enter-key",
+        "bubble-pop",
+        "silk-swipe",
+        "card-land"
+      ],
+      "strength": "confirmed",
+      "when": "foley"
+    }
+  },
+  "components": [
+    "真的界面、照片、文件、代码和没填完的一格",
+    "生活痕迹：文件名、时间、剩几分钟、没发出去的草稿",
+    "毛玻璃压在有明暗的地方，拖过去会变色",
+    "远近当镜头：一小块玻璃、一条长窗、近到一个按钮",
+    "难写对的已带好：焦点、后窗退灰、指针、贴着把手拖"
+  ],
+  "antiPatterns": [
+    "窗里只有一行大字和一张插画，像幻灯片套了边框",
+    "每一幕都是壁纸上叠两三扇窗",
+    "用假内容把窗填满，看不出该读哪一行",
+    "没有手先到，东西自己变",
+    "背后是一片灰，玻璃白做了",
+    "画面撑不住就补卡通插画"
+  ],
+  "unknowns": [
+    "五扇以上的窗口总览尚未实测"
+  ],
+  "ideation": {
+    "intent": "有人正坐在自己电脑前办一件事，我们从他肩膀后面看过去。一张壁纸铺满全屏，光从后面透过来，玻璃染上它挡住的颜色，阴影说明谁在前面。看点是真：窗里是正在用的东西，动一处，别处真的跟着变。",
+    "audience": "先问他自己的电脑上会不会真出现这个画面，再从文件名、时间、草稿这些生活痕迹里找故事。屏幕上只留正在用的一处和它的来路，手一动，别处跟着变，壁纸多露一些。每件事换一种摆法和远近。",
+    "avoid": "避免窗里像幻灯片，避免每一幕都叠两三扇窗，避免用插画撑画面，避免没有手东西自己变。"
+  },
+  "previewSha256": "439675277d4c06c9dae57d5c0a77df2798fd63713a171a7f06abb6a28e93e758"
+}

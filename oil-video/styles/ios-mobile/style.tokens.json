@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "id": "ios-mobile",
+  "name": "ios-mobile",
+  "title": "iOS 风格",
+  "version": "2.5.0",
+  "kind": "style-spec",
+  "status": "single-video-candidate",
+  "category": "os-mobile",
+  "gallery": {
+    "group": "桌面与系统",
+    "name": "iOS 风格",
+    "nameEn": "iOS Style",
+    "phrase": "手指走到哪，答案露到哪",
+    "aliases": [
+      "触控手机",
+      "Touch Mobile",
+      "iOS 手机",
+      "iPhone",
+      "iOS"
+    ]
+  },
+  "preview": "preview.jpg",
+  "tags": [
+    "手指拽着走",
+    "拉一半弹回",
+    "撑开照片",
+    "上下翻",
+    "无外壳"
+  ],
+  "source": {
+    "kind": "authored",
+    "author": "Oil Video Studio"
+  },
+  "scope": [
+    "authoredGraphics",
+    "editorialCamera",
+    "addedAudio"
+  ],
+  "summary": "整个画面就是一块屏幕，只有手指。沿着声音拖、往下拉开、按住再松手，手走到哪，那里就多露出一点。照片、聊天、来电都像他手机里真有的。",
+  "palette": {
+    "canvas": {
+      "value": "#FFFFFF",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "ink": {
+      "value": "#0F1115",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "inkMuted": {
+      "value": "#7B8190",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "accent": {
+      "value": "#1FBF5C",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "night": {
+      "value": "#101A4A",
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "typography": {
+    "display": {
+      "value": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", \"PingFang SC\", sans-serif",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "mono": {
+      "value": "ui-monospace, \"SF Mono\", Menlo, monospace",
+      "strength": "confirmed",
+      "when": "metrics"
+    },
+    "titleWeight": {
+      "value": 700,
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "cursor": {
+    "variant": {
+      "value": "ipados-dot",
+      "strength": "confirmed",
+      "when": "interaction"
+    }
+  },
+  "motion": {
+    "primaryTransition": {
+      "value": "pull",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "forbiddenTransitions": {
+      "value": [
+        "nakedHardCut",
+        "irisReveal",
+        "crossfade"
+      ],
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "handoffs": {
+      "value": {
+        "ground": "desk",
+        "fit": {
+          "pullback": "direct",
+          "flyby": "avoid",
+          "dial": "avoid",
+          "sling": "avoid",
+          "slice": "avoid",
+          "slam": "avoid",
+          "yank": "avoid",
+          "implode": "avoid"
+        }
+      },
+      "strength": "confirmed",
+      "when": "always"
+    }
+  },
+  "audio": {
+    "defaultMode": {
+      "value": "foley-only",
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "allowNoMusic": {
+      "value": true,
+      "strength": "confirmed",
+      "when": "always"
+    },
+    "foleyPalette": {
+      "value": [
+        "pointer-click",
+        "silk-pan",
+        "card-land",
+        "card-lift",
+        "bubble-pop"
+      ],
+      "strength": "confirmed",
+      "when": "foley"
+    }
+  },
+  "components": [
+    "手指带出来的发现：拖到那一秒，话正好冒出来",
+    "四种带法：拖着找、拉开看、按住比、拽住定",
+    "舍不得只是其中一种，题目真有两难才用",
+    "S.tug：一只会使劲、会停住、松手弹回或成事的手",
+    "像真的界面、具体的名字和时间"
+  ],
+  "antiPatterns": [
+    "卡通角色，像儿童绘本",
+    "每次都是左图右字",
+    "手指只用来翻页",
+    "题目没有两难，硬编一个犹豫",
+    "拽开后面没东西可看",
+    "设置页、数据卡片和功能清单",
+    "画外壳、刘海和鼠标"
+  ],
+  "unknowns": [
+    "首页超过四张卡时，滑动到底的版面没有试过"
+  ],
+  "ideation": {
+    "intent": "整个画面就是一块屏幕，没有外壳，没有鼠标，只有手指。手指按住一样东西，画面黏着指头走；手走到哪里，那里就多露出一点东西。观众跟着这只手，自己看见答案。",
+    "audience": "先想手指能带出什么：沿着时间拖到要紧的那一处，往下拉开看来历，按住和原来的比，或者拽住等他松手定。一幕只留手指碰着的和它带出来的，四周空着。界面画得像真的，每件事换一种摆法。",
+    "avoid": "避免卡通角色，避免左图右字，避免手指只用来翻页，避免没有两难却硬编犹豫，避免把画面填满。"
+  },
+  "previewSha256": "788f6a2f4a1d13ba4dd86465f3e694435d28026c50fdf94d5fbe3cbe616f33d9"
+}

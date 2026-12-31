@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "skill_id": "e0214646-9a03-4c37-95e3-f187f9ae47be",
+  "path": "oil-video",
+  "path_key": "oil-video",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/oil-oil/oil-video",
+    "subpath": "skills/oil-video",
+    "branch": null,
+    "revision": "941fb2e339ee3d3cd927e4ca7d4bcb304e7eaa23"
+  }
+}

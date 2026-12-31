@@ -1,0 +1,78 @@
+/* 从官网沿用的工程线和交互。由导出器内嵌，页面离线也有相同的控件和动效。 */
+:root{
+  --paper:#FFFFFF;--stage:#FBFBFD;--line:#DCE2EA;--accent:#00B8F0;
+  --oil-ink:#0b0b0c;--oil-gray:#56565c;--oil-line:#dedee2;--oil-paper:#fff;
+  --oil-accent:#00c4ff;--oil-focus:#0077b6;--oil-wash:#edf9ff;
+  --oil-type:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --oil-serif:Georgia,"Songti SC",STSong,"SimSun",serif;--oil-mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --oil-ease:cubic-bezier(.22,1,.36,1);--oil-fast:160ms;--oil-move:280ms;
+  --oil-rule:repeating-linear-gradient(90deg,var(--oil-line) 0 4px,transparent 4px 8px);
+  --oil-rail:repeating-linear-gradient(var(--oil-line) 0 4px,transparent 4px 8px);
+  --oil-gutter:clamp(18px,2.5vw,42px);--oil-head:64px;
+}
+.oil-bar,.oil-tabs,.oil-btn,.oil-brand{display:flex;align-items:center;font-family:var(--oil-type)}
+.oil-bar{position:fixed;z-index:35;inset:0 0 auto;height:var(--oil-head);padding:0 var(--oil-gutter);justify-content:space-between;gap:12px;pointer-events:none;background:var(--oil-paper)}
+.oil-bar>*{pointer-events:auto}
+.oil-bar::before,.oil-rule::before{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--oil-rule);pointer-events:none}
+.oil-bar::after,.oil-rule::after{content:"";position:absolute;bottom:-2px;height:5px;inset-inline:calc(var(--oil-gutter) - 2px);background:linear-gradient(var(--oil-accent),var(--oil-accent)) left/5px 5px no-repeat,linear-gradient(var(--oil-accent),var(--oil-accent)) right/5px 5px no-repeat;pointer-events:none}
+.oil-brand{gap:10px;color:var(--oil-ink);font:600 19px/1.2 var(--oil-serif);min-width:0;letter-spacing:-.035em;white-space:nowrap}
+.oil-brand img{display:block;width:30px;height:30px}
+.oil-brand span{font:550 15px/1.5 var(--oil-type);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oil-brand span:not(:empty)::before{content:"/";color:#a5a5ad;margin:0 14px 0 4px}
+.oil-bar :is(button,a),.oil-btn,.oil-tabs button,.oil-tools button{transition:color var(--oil-fast) var(--oil-ease),background-color var(--oil-fast) var(--oil-ease),scale var(--oil-fast) var(--oil-ease),opacity var(--oil-fast) var(--oil-ease)}
+.oil-btn,.oil-tabs button{font:500 15px/1.4 var(--oil-type);border:0;cursor:pointer;white-space:nowrap;background:none}
+.oil-btn{height:38px;justify-content:center;flex:none;gap:8px;padding:0 16px;border-radius:5px;border:1px solid var(--oil-line);background:var(--oil-paper);color:var(--oil-ink)}
+.oil-btn:hover,.oil-tools button:hover{background:var(--oil-wash)}
+.oil-btn.primary{background:var(--oil-ink);border-color:var(--oil-ink);color:white}
+.oil-btn.primary:hover{background:#29292d}
+.oil-btn svg,.oil-tabs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.oil-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oil-btn[hidden],.oil-tabs[hidden]{display:none}
+.oil-bar :is(button,a):active,.oil-btn:active,.oil-tabs button:active,.oil-tools button:enabled:active{scale:.97}
+.oil-bar :focus-visible,.oil-tabs :focus-visible,.oil-btn:focus-visible,.oil-tools button:focus-visible{outline:2px solid var(--oil-focus);outline-offset:2px}
+.oil-tabs{isolation:isolate;position:relative;gap:4px}
+.oil-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;position:relative;color:var(--oil-gray);padding:0 14px;height:36px}
+.oil-tabs button:hover,.oil-tabs button[aria-pressed=true]{color:var(--oil-ink)}
+.oil-tabs button[aria-pressed=true]{font-weight:600}
+.oil-tabs button[aria-pressed=true] svg{color:var(--oil-focus)}
+/* 指示框是一个可中断的滑块。两枚对角方锚点与页头对齐线同色。 */
+.oil-cursor{position:absolute;z-index:-1;pointer-events:none;top:0;left:0;height:100%;box-shadow:inset 0 0 0 1px #b8d4dc;transition:transform var(--oil-move) var(--oil-ease),width var(--oil-move) var(--oil-ease)}
+.oil-cursor::before,.oil-cursor::after{content:"";position:absolute;width:5px;height:5px;background:var(--oil-accent)}
+.oil-cursor::before{top:-2px;left:-2px}.oil-cursor::after{bottom:-2px;right:-2px}
+.oil-pop{border:1px solid var(--oil-line);border-radius:5px;background:#fff;box-shadow:0 3px 10px #1818200a}
+@keyframes oil-enter{from{opacity:0;translate:0 5px}}
+@keyframes oil-appear{from{opacity:0;scale:.97}}
+@media(max-width:760px){
+  :root{--oil-gutter:16px;--oil-head:58px}
+  .oil-brand{font-size:0;gap:0}.oil-brand span:not(:empty)::before{margin-inline:9px}
+  .oil-btn{height:40px;font-size:14px;padding-inline:12px}.oil-tabs button{height:40px;padding:0 10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* 离线审片、节拍和预览共用的图标按钮、标尺和时间。 */
+html.oil-page{background:var(--oil-paper);color:var(--oil-ink);font:15px/1.55 var(--oil-type);-webkit-font-smoothing:antialiased}
+.oil-page *{box-sizing:border-box}
+.oil-page body,.oil-page h1,.oil-page h2,.oil-page p{margin:0}
+.oil-page [hidden]{display:none!important}
+:where(.oil-page) :where(button,input,textarea){font:inherit;color:inherit}
+:where(.oil-page) :where(button){cursor:pointer;appearance:none;border:0;background:none;padding:0}
+.oil-page :where(button):disabled{opacity:.42;cursor:default}
+.oil-page :where(button,a,input,textarea):focus-visible{outline:2px solid var(--oil-focus);outline-offset:-2px}
+.oil-page .rails{margin-inline:var(--oil-gutter);border-inline:1px dashed var(--oil-line)}
+.oil-page .oil-brand img{width:32px;height:32px}
+.oil-page .oil-tools{display:flex;align-items:center;gap:5px}
+.oil-page .oil-tools button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:36px;height:36px;padding:0 9px;border-radius:4px;font-weight:500;font-size:14px;white-space:nowrap}
+.oil-page .oil-tools button[aria-pressed=true]{color:var(--oil-focus);background:var(--oil-wash)}
+.oil-page .oil-tools button.primary{background:var(--oil-ink);color:white}
+.oil-page .oil-tools button.primary:hover{background:#2c2c31}
+.oil-page svg.icon{width:18px;height:18px;flex:none;pointer-events:none;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.oil-page .oil-time{font:13px/1.5 var(--oil-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oil-scrub{position:relative;display:flex;align-items:center;height:36px;--progress:0%}
+.oil-scrub::before{content:"";width:100%;height:4px;background:linear-gradient(to right,var(--oil-accent) var(--progress),var(--oil-line) var(--progress))}
+.oil-scrub input[type=range]{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.oil-scrub input::-webkit-slider-thumb{appearance:none;width:10px;height:16px;border:2px solid white;outline:1px solid var(--oil-focus);background:var(--oil-accent);border-radius:1px}
+.oil-scrub input::-moz-range-thumb{width:8px;height:14px;border:2px solid white;outline:1px solid var(--oil-focus);background:var(--oil-accent);border-radius:1px}
+.oil-page .oil-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;padding:11px 18px;width:max-content;max-width:calc(100% - 28px);background:var(--oil-ink);color:white;border-radius:5px;animation:oil-enter .18s var(--oil-ease);font-size:14px}
+.oil-toast button{color:var(--oil-accent);white-space:nowrap}

@@ -1,0 +1,118 @@
+{
+  "source": "Oil Video original procedural artwork",
+  "count": 12,
+  "wallpapers": [
+    {
+      "id": "silk-tahoe",
+      "file": "silk-tahoe.jpg",
+      "tone": "light-cool",
+      "use": "Glassy ocean waves for light desktop backdrops",
+      "sha256": "784fc102892cb876159690dadfcfaab9d84864d31413d1a9de45dc0625adbfba",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "waves-arctic",
+      "file": "waves-arctic.jpg",
+      "tone": "light-cool",
+      "use": "Frosted blue waves for frameless mobile and browser views",
+      "sha256": "d0044708a17ba39b05685ff95eadb6feb3043eed30eb3c0cd924aa565566af40",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "fold-tide",
+      "file": "fold-tide.jpg",
+      "tone": "light-balanced",
+      "use": "Luminous blue and cream folds for desktops and product showcases",
+      "sha256": "fae1bae2025b92a1b59ddf4527114ea2957ad9920704691a0d15160b6ed78fb5",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "fold-lilac",
+      "file": "fold-lilac.jpg",
+      "tone": "light-soft",
+      "use": "Soft translucent lilac folds for airy mobile and desktop scenes",
+      "sha256": "7aef63dfe94ef84be6de513802aa4604ee57f5e7cb1fbd328b552ad185923944",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "hills-haze",
+      "file": "hills-haze.jpg",
+      "tone": "light-calm",
+      "use": "Misty silver-blue hills for quiet editorial and tablet backdrops",
+      "sha256": "8b77a727874d8be6032b6deaea8a2944d1a8e4cdec00c8dd82f4217db17b7ba9",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "arc-blue",
+      "file": "arc-blue.jpg",
+      "tone": "light-vivid",
+      "use": "Curves of blue light on white for split-screen browser views",
+      "sha256": "ef1d3045d819cc867aa70db38ebbfbde48f7e7e4bb95d4d4a1089deec57b87e9",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "arc-mint",
+      "file": "arc-mint.jpg",
+      "tone": "light-vivid",
+      "use": "Clean mint light sweep on soft mist — ideal for fresh light browser/app stages",
+      "sha256": "a734ec5d962376b406b34127e575b9e63c2d1e1d9d905ef9a3708e54ac05912a",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "petal-blush",
+      "file": "petal-blush.jpg",
+      "tone": "light-warm",
+      "use": "Sunlit pink petals for warm editorial, mobile and desktop scenes",
+      "sha256": "d52811b4eec1f82ee623933824c3bbfa64113fa68da1a7d7e6ee73a3564c25a7",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "silk-blueorange",
+      "file": "silk-blueorange.jpg",
+      "tone": "rich-editorial",
+      "use": "Deep blue and gold silk folds for high-contrast presentations",
+      "sha256": "f4419126b4754cfd01e6cb21dc8ec9d65f487c09eb8b703531ca3520dd3d3299",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "waves-aurora",
+      "file": "waves-aurora.jpg",
+      "tone": "dark-cool",
+      "use": "Blue-green silk waves for dark desktop and tablet scenes",
+      "sha256": "d6c5710fae8d228613a234415b36fd1fb006284dd72b309b8094c9bbd5361e62",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "ribbon-graphite",
+      "file": "ribbon-graphite.jpg",
+      "tone": "dark-neutral",
+      "use": "Sleek dark graphite light ribbon — ideal for restrained dark desktop / developer tools",
+      "sha256": "4e1b6abb7caf9793fe0e19382461ba0ad7c1046ab3b3a8f64927551646db61cd",
+      "width": 2560,
+      "height": 1706
+    },
+    {
+      "id": "hills-night",
+      "file": "hills-night.jpg",
+      "tone": "dark-calm",
+      "use": "Dark teal hills for quiet night lock screens",
+      "sha256": "c55ba85cc784bb2d63e0084b296107616eed574e9c1a5d46775ea454b1f0f8d5",
+      "width": 2560,
+      "height": 1706
+    }
+  ],
+  "license": "MIT",
+  "copyright": "2026 Oil Video contributors",
+  "generator": "_internal/wallpapers.mjs",
+  "generatorSha256": "3d37458e8fcf5525db576c7dbbd410d91c995993b8734360a5016606747693f3"
+}
